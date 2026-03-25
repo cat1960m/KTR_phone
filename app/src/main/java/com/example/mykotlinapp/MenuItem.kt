@@ -17,9 +17,6 @@ import androidx.compose.material.icons.filled.BackHand
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Redeem
-import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.material.icons.filled.TableView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton

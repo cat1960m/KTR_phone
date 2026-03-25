@@ -39,7 +39,7 @@ fun DeleteAssignmentConfirmModals(
 
     var isModalShown by remember { mutableStateOf(false) }
 
-    val scope = rememberCoroutineScope();
+    val scope = rememberCoroutineScope()
 
     val handleDeleteAssignment : () -> Unit = {
         scope.launch {
@@ -54,9 +54,9 @@ fun DeleteAssignmentConfirmModals(
             )
 
         }
-    };
+    }
 
-    Column() {
+    Column {
         MenuItem(
             text = "Delete assignment",
             onPress = {

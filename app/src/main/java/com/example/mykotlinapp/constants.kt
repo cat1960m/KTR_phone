@@ -1,4 +1,4 @@
 
 package com.example.mykotlinapp
-const val DEFAULT_POSITION = 10;
+const val DEFAULT_POSITION = 10
 

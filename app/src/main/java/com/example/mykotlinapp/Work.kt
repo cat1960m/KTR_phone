@@ -26,8 +26,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun Work() {
-    //var scanned by remember { mutableStateOf(false) }
-    //var isScanning by remember { mutableStateOf(false) }
 
     var isManual by remember { mutableStateOf(false) }
     var firstScanResult by remember { mutableStateOf<Result?>(null) }
@@ -37,11 +35,7 @@ fun Work() {
     val isHome = firstScanResult == null && !isManual
     var scanText by remember { mutableStateOf("") }
     val context = LocalContext.current
-
-
-
     val scope = rememberCoroutineScope()
-
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
 
     LaunchedEffect(scanText) {
@@ -91,34 +85,32 @@ fun Work() {
         scanText = ""
     }
 
-
-
-    val firstOrderResult = getOrderResult(firstScanResult)
-
-    var headerText = if(isManual ) "Manual" else ""
-
-    if (firstScanResult != null) {
-        headerText = if(firstOrderResult != null) "Order" else "KTR IDENT"
-    }
-
     Column(
         modifier = Modifier.fillMaxSize()
             .background(Color.LightGray)
             .padding(top = 20.dp)
         ) {
-        Header(name = headerText, isArrow = !isHome, onPress = goHome)
 
         if (isHome) {
+            Header(name = "", isArrow = false, onPress = {})
             PanelHome(modifier = Modifier.weight(1f),
-                text="$scanText , ${firstScanResult.toString()}",
                 onSetManual = {isManual = true}
             )
         }
 
-        if (firstScanResult != null) {
-            AssignNewIdentToOrderPanel(
+        when (firstScanResult) {
+            is Result.IdentResult -> OldIdentWork(
                 modifier = Modifier.weight(1f),
-                firstScanResult = firstScanResult!!,
+                identResult = firstScanResult as Result.IdentResult,
+                setErrorMessage = { data -> errorMessage = data },
+                setInfoMessage={data: InfoMessage? -> infoMessage =data},
+                goHome = goHome,
+                context = context
+            )
+
+            is Result.OrderResult -> OrderWork(
+                modifier = Modifier.weight(1f),
+                orderResult = firstScanResult as Result.OrderResult,
                 scanLastData = scanLastData,
                 setErrorMessage = { data -> errorMessage = data },
                 setFirstScanResult = { data -> firstScanResult = data },
@@ -127,15 +119,29 @@ fun Work() {
                 clearScanLastData = { scanLastData = "" },
                 context = context
             )
-         }
+
+            is Result.NewIdentResult -> NewIdentWork(
+                modifier = Modifier.weight(1f),
+                newIdentResult = firstScanResult!! as Result.NewIdentResult,
+                scanLastData= scanLastData ,
+                setErrorMessage = { data -> errorMessage = data },
+                setFirstScanResult = { data -> firstScanResult = data },
+                setInfoMessage={data: InfoMessage? -> infoMessage =data},
+                goHome = goHome,
+                clearScanLastData = { scanLastData = "" },
+                context = context
+            )
+            else -> {}
+        }
+
         if (isManual ){
+            Header(name = "Manual", isArrow = true, onPress = goHome)
             ManualPanel(modifier = Modifier.weight(1f))
         }
 
         Scan(onScanFinished = { data -> scanText = data})
 
         if(errorMessage.isNotEmpty()){
-
             ErrorModal(
                 message=errorMessage,
                 onClose={errorMessage =""}

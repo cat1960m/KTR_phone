@@ -15,9 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun Header(name: String,  isArrow: Boolean, onPress: () -> Unit) {
@@ -37,7 +37,7 @@ fun Header(name: String,  isArrow: Boolean, onPress: () -> Unit) {
         ) {
             HeaderIcon(isArrow = isArrow, onPress = onPress)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = name)
+            Text(text = name, fontSize = 25.sp, fontWeight = FontWeight(500))
         }
     }
 }

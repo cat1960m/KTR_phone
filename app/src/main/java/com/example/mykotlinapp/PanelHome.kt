@@ -23,7 +23,7 @@ import com.example.mykotlinapp.MenuIIcons
 import com.example.mykotlinapp.R
 
 @Composable
-fun PanelHome(modifier: Modifier, text: String, onSetManual: ()-> Unit) {
+fun PanelHome(modifier: Modifier,  onSetManual: ()-> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()

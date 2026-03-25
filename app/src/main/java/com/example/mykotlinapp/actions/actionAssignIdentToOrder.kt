@@ -3,7 +3,6 @@ package com.example.mykotlinapp.actions
 import android.content.Context
 import com.example.mykotlinapp.Result
 import com.example.mykotlinapp.ScanBody
-import com.example.mykotlinapp.getOrderResult
 import com.example.mykotlinapp.getSerialNumberResult
 
 
@@ -12,7 +11,7 @@ suspend fun actionAssignIdentToOrder (
     clearNotAssignedPositions: () -> Unit,
     setIdentAssignedNumber: (String) -> Unit,
     setFirstScanResult: (Result) -> Unit,
-    firstScanResult: Result,
+    isFirstOrderResult: Boolean,
     scaBody: ScanBody,
     context: Context)
 {
@@ -25,23 +24,24 @@ suspend fun actionAssignIdentToOrder (
     if(responseScanData != null) {
         clearNotAssignedPositions()
 
-        val serialNumberResult: Result.IdentResult? =
+        val identResult: Result.IdentResult? =
             getSerialNumberResult(responseScanData)
 
-        if (serialNumberResult != null) {
-            setIdentAssignedNumber(serialNumberResult.resultSerialNumber.sn)
-            val firstOrderResult = getOrderResult(firstScanResult)
+        if (identResult != null) {
+            setIdentAssignedNumber(identResult.resultSerialNumber.sn)
 
-            if (firstOrderResult != null) {
+            if (isFirstOrderResult) {
                 // if we Start Scan from Order - renew it
-                val orderResultNew  = Result.OrderResult(
-                    resultOrder = serialNumberResult.resultOrder,
-                    assignedSerialNumberPositions = serialNumberResult.assignedSerialNumberPositions ,
-                    isIdentAddedToOrder = serialNumberResult.isIdentAddedToOrder
+                val orderResultNew = Result.OrderResult(
+                    resultOrder = identResult.resultOrder.copy(),
+                    assignedSerialNumberPositions = identResult.assignedSerialNumberPositions,
+                    isIdentAddedToOrder = identResult.isIdentAddedToOrder
                 )
 
                 setFirstScanResult(orderResultNew)
             }
+            return
         }
-    }
+     }
+     setErrorMessage("Can not assign ident to order")
 }

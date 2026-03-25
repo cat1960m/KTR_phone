@@ -32,18 +32,17 @@ suspend fun actionDeleteSNAssignment(
 
         if (response.isSuccessful) {
             onDelete()
-            return;
+            return
         } else {
-            val code = response.code();
+            val code = response.code()
             if(code == 401 || code == 403) {
                 actionLogin(context)
             } else {
-                setErrorMessage("Delete failed: ${code}")
-                return;
+                setErrorMessage("Delete failed: $code")
+                return
             }
         }
    }
     setErrorMessage("Delete failed")
- 1
 
 }

@@ -6,10 +6,8 @@ import android.util.Log
 import org.json.JSONArray
 import androidx.core.content.edit
 import com.example.mykotlinapp.ScanBody
-import com.example.mykotlinapp.ScanResult
 import com.example.mykotlinapp.Result
 import com.example.mykotlinapp.convertScanResultToResult
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.HttpException
 
 suspend fun actionSendScan(
     scanBody: ScanBody,
@@ -19,11 +17,11 @@ suspend fun actionSendScan(
     Log.d("----------------scan no token", "start tok")
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
 
-    suspend fun saveScanToLocal(data: String) {
+    fun saveScanToLocal(data: String) {
         val saved = prefs.getString("scans", "[]")
         val items = try {
             JSONArray(saved)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             JSONArray()
         }
 
@@ -43,10 +41,10 @@ suspend fun actionSendScan(
         )
 
         if(resultResponse.isSuccessful) {
-            val response = resultResponse.body();
+            val response = resultResponse.body()
             Log.d("----------------scan res", response?.toString() ?: "no scan")
 
-            return convertScanResultToResult(response, setErrorMessage);
+            return convertScanResultToResult(response, setErrorMessage)
         } else {
             val status = resultResponse.code()
             Log.d("----------------scan err", "status $status")
@@ -56,10 +54,10 @@ suspend fun actionSendScan(
             } else {
                 saveScanToLocal(scanBody.data)
                 setErrorMessage("Can not apply scan data")
-                return null;
+                return null
             }
         }
     }
     setErrorMessage("Can not apply scan data")
-    return null;
+    return null
 }

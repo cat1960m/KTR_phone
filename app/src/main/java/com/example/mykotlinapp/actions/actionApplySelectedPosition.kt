@@ -17,30 +17,30 @@ suspend fun actionApplySelectedPosition(
     context: Context
 ) {
     val firstNewIdentResult: Result.NewIdentResult? =
-        getNewIdentResult(firstScanResult);
-    val firstOrderResult: Result.OrderResult? = getOrderResult(firstScanResult);
+        getNewIdentResult(firstScanResult)
+    val firstOrderResult: Result.OrderResult? = getOrderResult(firstScanResult)
 
-    val lastNewIdentResult = getNewIdentResult(lastScanResult);
-    val lastOrderResult = getOrderResult(lastScanResult);
+    val lastNewIdentResult = getNewIdentResult(lastScanResult)
+    val lastOrderResult = getOrderResult(lastScanResult)
 
-    var identScanData = "";
-    var orderNumber = "";
+    var identScanData = ""
+    var orderNumber = ""
 
     if (firstNewIdentResult != null && lastOrderResult != null) {
-        identScanData = firstNewIdentResult.identScanData;
-        orderNumber = lastOrderResult.resultOrder.number;
+        identScanData = firstNewIdentResult.identScanData
+        orderNumber = lastOrderResult.resultOrder.number
     }
 
     if (firstOrderResult != null && lastNewIdentResult != null) {
-        identScanData = lastNewIdentResult.identScanData;
-        orderNumber = firstOrderResult.resultOrder.number;
+        identScanData = lastNewIdentResult.identScanData
+        orderNumber = firstOrderResult.resultOrder.number
     }
 
-    if (identScanData.length == 0 || orderNumber.length == 0) {
-        return;
+    if (identScanData.isEmpty() || orderNumber.isEmpty()) {
+        return
     }
 
-    val scaBody: ScanBody = ScanBody(
+    val scaBody = ScanBody(
         data = identScanData,
         currentOrderNumber = orderNumber,
         position = position
@@ -51,8 +51,8 @@ suspend fun actionApplySelectedPosition(
         clearNotAssignedPositions,
         setIdentAssignedNumber,
         setFirstScanResult,
-        firstScanResult,
+        firstOrderResult != null,
         scaBody,
         context = context
-    );
-};
+    )
+}

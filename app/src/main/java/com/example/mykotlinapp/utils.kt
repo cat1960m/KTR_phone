@@ -58,3 +58,19 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
   }
   return null;
 }
+
+fun getNotAssignedPositions (orderResult: Result.OrderResult): MutableList<Int> {
+  val lastItem = orderResult.resultOrder.countItems - 1
+  val assignedSerialNumberPositions =
+    orderResult.assignedSerialNumberPositions
+  val notAssignedPositions: MutableList<Int> = mutableListOf()
+  for ( i in 0..lastItem) {
+    val num = (i + 1) * 10
+
+    if (num !in assignedSerialNumberPositions) {
+      notAssignedPositions.add(num)
+    }
+  }
+
+  return notAssignedPositions
+}

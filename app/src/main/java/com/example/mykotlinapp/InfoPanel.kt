@@ -18,10 +18,10 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun InfoPanel(responseScanData: Result?) {
     val newIdentResult: Result.NewIdentResult? =
-        getNewIdentResult(responseScanData);
+        getNewIdentResult(responseScanData)
     val serialNumberResult: Result.IdentResult? =
-        getSerialNumberResult(responseScanData);
-    val orderResult: Result.OrderResult? = getOrderResult(responseScanData);
+        getSerialNumberResult(responseScanData)
+    val orderResult: Result.OrderResult? = getOrderResult(responseScanData)
 
     val itemsToShow = ItemsToShow(
         numberItem = "",
@@ -35,34 +35,34 @@ fun InfoPanel(responseScanData: Result?) {
     )
 
     if (newIdentResult != null) {
-        itemsToShow.numberItem = newIdentResult.newIdentNumber;
-        itemsToShow.status = "New";
-        itemsToShow.materials = "unknown";
+        itemsToShow.numberItem = newIdentResult.newIdentNumber
+        itemsToShow.status = "New"
+        itemsToShow.materials = "unknown"
     }
 
     if (orderResult != null) {
-        itemsToShow.numberItem = orderResult.resultOrder.number;
+        itemsToShow.numberItem = orderResult.resultOrder.number
 
         itemsToShow.countAssignedSerialNumbers =
-            orderResult.assignedSerialNumberPositions.count();
-        itemsToShow.materials = "${orderResult.resultOrder.materials}";
-        itemsToShow.status = "In progress";
+            orderResult.assignedSerialNumberPositions.count()
+        itemsToShow.materials = orderResult.resultOrder.materials
+        itemsToShow.status = "In progress"
         itemsToShow.assigned =
-            "${itemsToShow.countAssignedSerialNumbers}/${orderResult.resultOrder.countItems}";
-        itemsToShow.description = orderResult.resultOrder.details ?: "";
+            "${itemsToShow.countAssignedSerialNumbers}/${orderResult.resultOrder.countItems}"
+        itemsToShow.description = orderResult.resultOrder.details ?: ""
     }
 
     if (serialNumberResult != null) {
-        itemsToShow.numberItem = serialNumberResult.resultSerialNumber.sn;
-        itemsToShow.info = itemsToShow.numberItem;
+        itemsToShow.numberItem = serialNumberResult.resultSerialNumber.sn
+        itemsToShow.info = itemsToShow.numberItem
 
         itemsToShow.countAssignedSerialNumbers =
-            serialNumberResult.assignedSerialNumberPositions.count();
-        itemsToShow.materials = "${serialNumberResult.resultOrder.materials}";
-        itemsToShow.status = "In progress";
-        itemsToShow.assigned = "${itemsToShow.countAssignedSerialNumbers}/${serialNumberResult.resultOrder.countItems}";
-        itemsToShow.description = serialNumberResult.resultOrder.details ?: "";
-        itemsToShow.order = serialNumberResult.resultOrder.number;
+            serialNumberResult.assignedSerialNumberPositions.count()
+        itemsToShow.materials = serialNumberResult.resultOrder.materials
+        itemsToShow.status = "In progress"
+        itemsToShow.assigned = "${itemsToShow.countAssignedSerialNumbers}/${serialNumberResult.resultOrder.countItems}"
+        itemsToShow.description = serialNumberResult.resultOrder.details ?: ""
+        itemsToShow.order = serialNumberResult.resultOrder.number
     }
 
     Column(modifier = Modifier
@@ -77,22 +77,22 @@ fun InfoPanel(responseScanData: Result?) {
                     fontWeight = FontWeight(700)
                 )
             }
-            Row() {
+            Row {
                 Text(itemsToShow.description ?: "")
             }
-            Row() {
-                Column() {
-                    if(itemsToShow.materials != null) {Row() { Text("Materials:") }}
-                    if(itemsToShow.status != null) {Row() { Text("Status:") }}
-                    if(itemsToShow.order != null) { Row() { Text("Order:") }}
-                    if(itemsToShow.assigned != null) {Row() { Text("Assigned:") }}
+            Row {
+                Column {
+                    if(itemsToShow.materials != null) {Row { Text("Materials:") }}
+                    if(itemsToShow.status != null) {Row{ Text("Status:") }}
+                    if(itemsToShow.order != null) { Row { Text("Order:") }}
+                    if(itemsToShow.assigned != null) {Row { Text("Assigned:") }}
                 }
                 Spacer(Modifier.width(30.dp))
-                Column() {
-                    if(itemsToShow.materials != null) {Row() { Text(itemsToShow.materials ?: "") }}
-                    if(itemsToShow.status != null) { Row() { Text(itemsToShow.status ?: "") }}
-                    if(itemsToShow.order != null) {Row() { Text(itemsToShow.order ?: "") }}
-                    if(itemsToShow.assigned != null) {Row() { Text(itemsToShow.assigned ?: "") }}
+                Column {
+                    if(itemsToShow.materials != null) {Row { Text(itemsToShow.materials ?: "") }}
+                    if(itemsToShow.status != null) { Row { Text(itemsToShow.status ?: "") }}
+                    if(itemsToShow.order != null) {Row { Text(itemsToShow.order ?: "") }}
+                    if(itemsToShow.assigned != null) {Row { Text(itemsToShow.assigned ?: "") }}
                 }
             }
         }

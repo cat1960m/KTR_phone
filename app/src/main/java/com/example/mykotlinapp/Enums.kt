@@ -1,11 +1,5 @@
 package com.example.mykotlinapp
 
-enum class MenuAction {
-    HOME,
-    SETTINGS,
-    PROFILE,
-    LOGOUT
-}
 
 enum class MenuIIcons {
     HAND,
@@ -15,4 +9,11 @@ enum class MenuIIcons {
     RECORD,
     BOLT,
     INFO
+}
+
+enum class OldIdentMode {
+    BASE,
+    TEST,
+    REGISTER,
+    ADD_SN
 }

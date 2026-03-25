@@ -68,7 +68,6 @@ data class Credentials(
 
 data class Token (val token: String ="")
 
-data class ErrorResult (val error: String ="")
 
 data class ItemsToShow (
     var numberItem : String ="",
@@ -83,7 +82,5 @@ data class ItemsToShow (
 
 data class InfoMessage (val header: String? = null, val message: String = "")
 
-data class ErrorResponse(
-    val errorMessage: String?
-)
+
 
