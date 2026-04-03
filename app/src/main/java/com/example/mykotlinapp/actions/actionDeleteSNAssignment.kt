@@ -18,7 +18,7 @@ suspend fun actionDeleteSNAssignment(
         return
     }
 
-    val id = firstSerialNumberResult.resultSerialNumber.id
+    val id = firstSerialNumberResult.serialNumberDB.id
 
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
     val token = prefs.getString("token", null)

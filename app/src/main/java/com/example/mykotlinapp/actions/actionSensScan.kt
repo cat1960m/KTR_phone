@@ -3,42 +3,52 @@ package com.example.mykotlinapp.actions
 import com.example.mykotlinapp.ApiClient.api
 import android.content.Context
 import android.util.Log
-import org.json.JSONArray
-import androidx.core.content.edit
 import com.example.mykotlinapp.ScanBody
 import com.example.mykotlinapp.Result
+import com.example.mykotlinapp.ScanResult
 import com.example.mykotlinapp.convertScanResultToResult
+import com.example.mykotlinapp.saveScanToLocal
+import retrofit2.Response
 
 suspend fun actionSendScan(
     scanBody: ScanBody,
     setErrorMessage: (String) -> Unit,
-    context: Context
-): Result? {
+    context: Context,
+ ): Result? {
     Log.d("----------------scan no token", "start tok")
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
 
-    fun saveScanToLocal(data: String) {
-        val saved = prefs.getString("scans", "[]")
-        val items = try {
-            JSONArray(saved)
-        } catch (_: Exception) {
-            JSONArray()
-        }
-
-        items.put(data)
-        prefs.edit { putString("scans", items.toString()) }
-    }
-
-    prefs.edit { putString("token", "incorrect token") }
+    //prefs.edit { putString("token", "incorrect token") }
 
     for(i in 1..2) {
-        val token = prefs.getString("token", null)
+        var token = prefs.getString("token", null)
+        if (token == null) {
+            token = actionLogin(context)
+        }
         Log.d("----------------scan token", token ?: "no toke")
 
-        val resultResponse = api.scan(
-            body = scanBody,
-            token = "Bearer $token"
-        )
+        val resultResponse:  Response<ScanResult?> = when(scanBody) {
+            is ScanBody.ScanOrderBody -> api.scanOrder(
+                body = scanBody,
+                token = "Bearer $token"
+            )
+            is ScanBody.ScanIdentBody -> api.scanIdent(
+                body = scanBody,
+                token = "Bearer $token"
+            )
+            is ScanBody.ScanHomeBody-> api.scanHome(
+                body = scanBody,
+                token = "Bearer $token"
+            )
+            is ScanBody.IdentAssignBody-> api.scanAssign(
+                body = scanBody,
+                token = "Bearer $token"
+            )
+            is ScanBody.ScanInstallBody -> api.scanInstall(
+                body = scanBody,
+                token = "Bearer $token"
+            )
+        }
 
         if(resultResponse.isSuccessful) {
             val response = resultResponse.body()
@@ -52,9 +62,19 @@ suspend fun actionSendScan(
             if (status == 401 || status == 403) {
                 actionLogin(context)
             } else {
-                saveScanToLocal(scanBody.data)
-                setErrorMessage("Can not apply scan data")
-                return null
+                val data: String? = when(scanBody) {
+                     is ScanBody.IdentAssignBody -> null
+                     is ScanBody.ScanOrderBody -> scanBody.data
+                     is ScanBody.ScanIdentBody -> scanBody.data
+                     is ScanBody.ScanHomeBody -> scanBody.data
+                     is ScanBody.ScanInstallBody -> scanBody.data
+                }
+
+                if (data != null) {
+                    saveScanToLocal(data, prefs)
+                    setErrorMessage("Can not apply scan data")
+                    return null
+                }
             }
         }
     }

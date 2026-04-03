@@ -1,5 +1,7 @@
 package com.example.mykotlinapp
 
+import BodyHeader
+import RegisterComponent
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -16,16 +18,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun OldIdentWork(
     modifier: Modifier,
     identResult: Result.IdentResult,
-     setErrorMessage: (String) -> Unit,
-     setInfoMessage : (InfoMessage?) -> Unit,
+    setErrorMessage: (String) -> Unit,
+    setInfoMessage : (InfoMessage?) -> Unit,
     goHome: () -> Unit,
-     context: Context
+     context: Context,
+    selectedMaterials: String?,
+    setSelectedMaterials: (String?) -> Unit
 ) {
     var state by remember { mutableStateOf(value = OldIdentMode.BASE) }
 
@@ -35,6 +41,10 @@ fun OldIdentWork(
         OldIdentMode.REGISTER -> "Register build-in components..."
         OldIdentMode.ADD_SN -> "Client/Supplier SN"
     }
+
+    val status = identResult.orderResult.orderDB.status;
+    val isStatusCompleted = status === "completed"
+
 
     Column(modifier = modifier.fillMaxWidth()) {
 
@@ -62,10 +72,31 @@ fun OldIdentWork(
                     .weight(1f)
                     .padding(10.dp)
             ) {
-                if(state == OldIdentMode.BASE) {
+                if(isStatusCompleted) {
                     Column {
-                        Text(text = "Here yoy can ...")
-                        Spacer(modifier = Modifier.height(10.dp))
+                        BodyHeader()
+                        MenuItem(
+                            text = "Installation in assembly",
+                            header = null,
+                            onPress = { state = OldIdentMode.TEST },
+                            icon = MenuIIcons.LIST
+                        )
+                    }
+                }
+                if(state == OldIdentMode.REGISTER && !isStatusCompleted){
+                    RegisterComponent(
+                        identResult= identResult,
+                        setErrorMessage=setErrorMessage,
+                        setInfoMessage =setInfoMessage,
+                        context=context,
+                        selectedMaterials=selectedMaterials,
+                        setSelectedMaterials=setSelectedMaterials
+                    )
+                }
+
+                if(state == OldIdentMode.BASE && !isStatusCompleted) {
+                    Column {
+                        BodyHeader()
 
                         MenuItem(
                             header = "Prod.-accomp. insp.",

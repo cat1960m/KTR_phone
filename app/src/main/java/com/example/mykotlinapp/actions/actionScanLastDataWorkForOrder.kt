@@ -1,12 +1,9 @@
 package com.example.mykotlinapp.actions
 
 import android.content.Context
-import com.example.mykotlinapp.DEFAULT_POSITION
 import com.example.mykotlinapp.Result
 import com.example.mykotlinapp.ScanBody
 import com.example.mykotlinapp.getNewIdentResult
-import com.example.mykotlinapp.getNotAssignedPositions
-import com.example.mykotlinapp.getSerialNumberResult
 import com.example.mykotlinapp.isOrderResultFull
 
 
@@ -16,7 +13,7 @@ suspend fun actionScanLastDataWorkForOrder(
     setErrorMessage: (String) -> Unit,
     setLastScanResult: (Result?) -> Unit,
     setNotAssignedPositions: (MutableList<Int>) -> Unit,
-    setIdentAssignedNumber: (String) -> Unit,
+    onIdentAssignedToOrder: (String) -> Unit,
     setFirstScanResult: (Result) -> Unit,
     context: Context
 ){
@@ -33,14 +30,13 @@ suspend fun actionScanLastDataWorkForOrder(
         return
     }
 
-    val scaBody = ScanBody(
+    val scanBody = ScanBody.ScanIdentBody(
         data = scanLastData,
-        currentOrderNumber = null,
-        position = DEFAULT_POSITION,
-    )
+        currentOrderNumber = firstOrderResult.orderDB.order,
+     )
 
     val responseScanData: Result? = actionSendScan(
-        scaBody,
+        scanBody,
         setErrorMessage = setErrorMessage,
         context = context
     )
@@ -52,7 +48,18 @@ suspend fun actionScanLastDataWorkForOrder(
         if (lastNewIdentResult != null) {
             setLastScanResult(lastNewIdentResult)
 
-            val notAssignedPositions: MutableList<Int> = getNotAssignedPositions(firstOrderResult)
+            actionScanLastDataWork(
+                newIdentResult= lastNewIdentResult,
+                orderResult= firstOrderResult,
+                setErrorMessage=setErrorMessage,
+                setNotAssignedPositions=setNotAssignedPositions,
+                onIdentAssignedToOrder=onIdentAssignedToOrder,
+                setFirstScanResult=setFirstScanResult,
+                isFirstOrderResult = true,
+                context=context
+            )
+
+          /*  val notAssignedPositions: MutableList<Int> = getNotAssignedPositions(firstOrderResult)
             val notAssignedPositionsCount = notAssignedPositions.count()
 
             when(notAssignedPositionsCount){
@@ -62,10 +69,10 @@ suspend fun actionScanLastDataWorkForOrder(
                         clearNotAssignedPositions = { setNotAssignedPositions(mutableListOf()) },
                         setIdentAssignedNumber = setIdentAssignedNumber,
                         setFirstScanResult = setFirstScanResult,
-                        isFirstOrderResult = true,
-                        scaBody = ScanBody(
-                            data = lastNewIdentResult.identScanData,
-                            currentOrderNumber = firstOrderResult.resultOrder.number,
+                        identAssignBody = ScanBody.IdentAssignBody(
+                            newIdentNumber = lastNewIdentResult.newIdentNumber,
+                            identScanData = lastNewIdentResult.identScanData,
+                            currentOrderNumber = firstOrderResult.orderDB.order,
                             position = DEFAULT_POSITION,
                         ),
                         context = context,
@@ -73,7 +80,10 @@ suspend fun actionScanLastDataWorkForOrder(
                 else ->  setNotAssignedPositions(notAssignedPositions)
             }
 
-        } else {
+           */
+
+        }
+    /*    else {
              val serialNumberResult: Result.IdentResult? =
                 getSerialNumberResult(responseScanData)
 
@@ -82,7 +92,7 @@ suspend fun actionScanLastDataWorkForOrder(
             } else {
                 setErrorMessage("Incorrect ident number or order was scanned")
             }
-        }
+        }*/
     }
 }
 

@@ -13,7 +13,7 @@ import androidx.core.content.ContentProviderCompat.requireContext
 import kotlinx.coroutines.launch
 
 @Composable
-fun Scan(onScanFinished: (String ) -> Unit){
+fun Scan(onScanFinished: (String ) -> Unit, onScanCancelled: () -> Unit){
     var isScan by remember { mutableStateOf(false) }
     var scanText by remember { mutableStateOf("") }
 
@@ -31,6 +31,7 @@ fun Scan(onScanFinished: (String ) -> Unit){
             onDismissRequest = {
                 isScan = false
                 scanText = ""
+                onScanCancelled()
             },
 
             title = { Text("Enter scan code") },
@@ -55,7 +56,11 @@ fun Scan(onScanFinished: (String ) -> Unit){
             },
 
             dismissButton = {
-                Button(onClick = { isScan = false; scanText = "" }) {
+                Button(onClick = {
+                    isScan = false
+                    scanText = ""
+                    onScanCancelled()
+                }) {
                     Text("Cancel")
                 }
             }

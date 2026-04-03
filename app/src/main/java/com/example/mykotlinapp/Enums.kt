@@ -17,3 +17,8 @@ enum class OldIdentMode {
     REGISTER,
     ADD_SN
 }
+
+enum class Mode {
+    IDENT,
+    ORDER
+}

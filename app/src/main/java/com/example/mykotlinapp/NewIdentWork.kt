@@ -1,5 +1,6 @@
 package com.example.mykotlinapp
 
+import BodyHeader
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -27,48 +28,33 @@ import kotlinx.coroutines.launch
 fun NewIdentWork(
     modifier: Modifier,
     newIdentResult: Result.NewIdentResult,
-    scanLastData: String,
-    setErrorMessage: (String) -> Unit,
-    setFirstScanResult: (Result) -> Unit,
-    setInfoMessage : (InfoMessage?) -> Unit,
+    //scanLastData: String,
+    //setLastScanResult: (Result?) -> Unit,
+    //setNotAssignedPositions: (MutableList<Int>) -> Unit,
+    //setErrorMessage: (String) -> Unit,
+    //setFirstScanResult: (Result) -> Unit,
     goHome: () -> Unit,
-    clearScanLastData: () -> Unit,
-    context: Context
+    // context: Context,
+   // onIdentAssignedToOrder: (String) -> Unit
 ) {
-    var lastScanResult by remember { mutableStateOf<Result?>(value = null) }
-    var notAssignedPositions by remember { mutableStateOf<List<Int>>(listOf()) }
 
     val scope = rememberCoroutineScope()
 
-    val  handleCloseInfo : () -> Unit = {
-        lastScanResult =null
+
+  /*
+    val  onIdentAssignedToOrder: (String) -> Unit = {
+            data ->
+        setInfoMessage( InfoMessage(header="KTR Ident assigned", message=data))
+        setLastScanResult(null)
         setErrorMessage("")
         clearScanLastData()
 
         goHome()
     }
 
-    val  setIdentAssignedNumber: (String) -> Unit = {
-            data ->
-        setInfoMessage( InfoMessage(header="KTR Ident assigned", message=data))
-        handleCloseInfo()
-    }
+   */
 
-    val handleSelectPosition: (Int)-> Unit = { position ->
-        scope.launch {
-            actionApplySelectedPosition(
-                position = position,
-                setErrorMessage = setErrorMessage,
-                clearNotAssignedPositions = { notAssignedPositions = mutableListOf() },
-                setIdentAssignedNumber = setIdentAssignedNumber,
-                setFirstScanResult = setFirstScanResult,
-                firstScanResult = newIdentResult,
-                lastScanResult = lastScanResult,
-                context = context
-            )
-        }
-    }
-
+/*
     LaunchedEffect(scanLastData) {
         if (!scanLastData.isEmpty()) {
             scope.launch {
@@ -76,15 +62,17 @@ fun NewIdentWork(
                     scanLastData,
                     firstNewIdentResult = newIdentResult,
                     setErrorMessage,
-                    setLastScanResult = { data -> lastScanResult = data },
-                    setNotAssignedPositions = { data -> notAssignedPositions = data },
-                    setIdentAssignedNumber = setIdentAssignedNumber,
-                    setFirstScanResult,
+                    setLastScanResult = setLastScanResult,
+                    setNotAssignedPositions = setNotAssignedPositions,
+                    onIdentAssignedToOrder = onIdentAssignedToOrder,
+                    setFirstScanResult = setFirstScanResult,
                     context = context
                 )
             }
         }
     }
+
+ */
     Column(modifier = modifier.fillMaxWidth()) {
         Header(name = "KTR IDENT", isArrow = true, onPress = goHome)
 
@@ -106,8 +94,7 @@ fun NewIdentWork(
                     .padding(10.dp)
             ) {
                 Column {
-                    Text(text = "Here yoy can ...")
-                    Spacer(modifier = Modifier.height(10.dp))
+                   BodyHeader()
 
                     MenuItem(
                         text = "Scan order/production order",
@@ -115,17 +102,7 @@ fun NewIdentWork(
                         onPress = { },
                         icon = MenuIIcons.BOLT
                     )
-
-                    if (notAssignedPositions.count() > 0) {
-                        SelectItemModal(
-                            positions = notAssignedPositions,
-                            onSelect = handleSelectPosition,
-                            onClose = goHome,
-                            prefix = "Position"
-                        )
-                    }
-
-                }
+                 }
             }
         }
     }

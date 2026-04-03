@@ -41,28 +41,29 @@ fun InfoPanel(responseScanData: Result?) {
     }
 
     if (orderResult != null) {
-        itemsToShow.numberItem = orderResult.resultOrder.number
+        itemsToShow.numberItem = orderResult.orderDB.order
 
         itemsToShow.countAssignedSerialNumbers =
-            orderResult.assignedSerialNumberPositions.count()
-        itemsToShow.materials = orderResult.resultOrder.materials
+            orderResult.serialNumbers.count()
+        itemsToShow.materials = orderResult.orderDB.materials
         itemsToShow.status = "In progress"
         itemsToShow.assigned =
-            "${itemsToShow.countAssignedSerialNumbers}/${orderResult.resultOrder.countItems}"
-        itemsToShow.description = orderResult.resultOrder.details ?: ""
+            "${itemsToShow.countAssignedSerialNumbers}/${orderResult.orderDB.countItems}"
+        itemsToShow.description = orderResult.orderDB.details ?: ""
     }
 
     if (serialNumberResult != null) {
-        itemsToShow.numberItem = serialNumberResult.resultSerialNumber.sn
+        val orderDB = serialNumberResult.orderResult.orderDB
+        itemsToShow.numberItem = serialNumberResult.serialNumberDB.sn
         itemsToShow.info = itemsToShow.numberItem
 
         itemsToShow.countAssignedSerialNumbers =
-            serialNumberResult.assignedSerialNumberPositions.count()
-        itemsToShow.materials = serialNumberResult.resultOrder.materials
-        itemsToShow.status = "In progress"
-        itemsToShow.assigned = "${itemsToShow.countAssignedSerialNumbers}/${serialNumberResult.resultOrder.countItems}"
-        itemsToShow.description = serialNumberResult.resultOrder.details ?: ""
-        itemsToShow.order = serialNumberResult.resultOrder.number
+            serialNumberResult.orderResult.serialNumbers.count()
+        itemsToShow.materials = orderDB.materials
+        itemsToShow.status = orderDB.status
+        itemsToShow.assigned = "${itemsToShow.countAssignedSerialNumbers}/${orderDB.countItems}"
+        itemsToShow.description = orderDB.details ?: ""
+        itemsToShow.order = orderDB.order
     }
 
     Column(modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.mykotlinapp
 
+import BodyHeader
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -10,90 +11,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.mykotlinapp.actions.actionApplySelectedPosition
-import com.example.mykotlinapp.actions.actionScanLastDataWorkForOrder
-import kotlinx.coroutines.launch
+
 
 @Composable
 fun OrderWork(
     modifier: Modifier,
     orderResult: Result.OrderResult,
-    scanLastData: String,
-    setErrorMessage: (String) -> Unit,
-    setFirstScanResult: (Result) -> Unit,
-    setInfoMessage : (InfoMessage?) -> Unit,
     goHome: () -> Unit,
-    clearScanLastData: () -> Unit,
-    context: Context
+
 ) {
-    var lastScanResult by remember { mutableStateOf<Result?>(value = null) }
-    var notAssignedPositions by remember { mutableStateOf<List<Int>>(listOf()) }
 
     val isNotFullOrder = !isOrderResultFull(orderResult)
-
-    val scope = rememberCoroutineScope()
-
-    val handleCloseInfo: () -> Unit = {
-        lastScanResult = null
-        setErrorMessage("")
-        clearScanLastData()
-
-        if (!isNotFullOrder) {
-            goHome()
-        }
-    }
-
-    val setIdentAssignedNumber: (String) -> Unit = { data ->
-        setInfoMessage(InfoMessage(header = "KTR Ident assigned", message = data))
-        handleCloseInfo()
-    }
-
-    val handleSelectPosition: (Int) -> Unit = { position ->
-        scope.launch {
-            actionApplySelectedPosition(
-                position = position,
-                setErrorMessage = setErrorMessage,
-                clearNotAssignedPositions = { notAssignedPositions = mutableListOf() },
-                setIdentAssignedNumber = setIdentAssignedNumber,
-                setFirstScanResult = setFirstScanResult,
-                firstScanResult = orderResult,
-                lastScanResult = lastScanResult,
-                context = context
-            )
-        }
-    }
-
-    LaunchedEffect(scanLastData) {
-        if (!scanLastData.isEmpty()) {
-            scope.launch {
-                actionScanLastDataWorkForOrder(
-                    scanLastData,
-                    orderResult,
-                    setErrorMessage,
-                    setLastScanResult = { data -> lastScanResult = data },
-                    setNotAssignedPositions = { data -> notAssignedPositions = data },
-                    setIdentAssignedNumber = setIdentAssignedNumber,
-                    setFirstScanResult,
-                    context = context
-                )
-            }
-        }
-    }
+    val headerName = if(orderResult.orderDB.isProduction) "Production order" else "Order"
 
     Column (modifier = modifier
         .fillMaxWidth()
 
     ){
-        Header(name = "Order", isArrow = true, onPress = goHome)
+        Header(name = headerName, isArrow = true, onPress = goHome)
 
         Column(
             modifier = Modifier
@@ -113,10 +51,7 @@ fun OrderWork(
                     .padding(10.dp)
             ) {
                 Column {
-                    Text(text = "Here yoy can ...")
-                    Spacer(modifier = Modifier.height(10.dp))
-
-
+                    BodyHeader()
 
                     if (isNotFullOrder) {
                         MenuItem(
@@ -134,16 +69,6 @@ fun OrderWork(
                         header = null
 
                     )
-
-                    if (notAssignedPositions.count() > 0) {
-                        SelectItemModal(
-                            positions = notAssignedPositions,
-                            onSelect = handleSelectPosition,
-                            onClose = goHome,
-                            prefix = "Position"
-                        )
-                    }
-
                 }
             }
         }

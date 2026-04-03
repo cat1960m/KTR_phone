@@ -1,5 +1,9 @@
 package com.example.mykotlinapp
 
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import org.json.JSONArray
+
 
 val getNewIdentResult: (Result?) -> Result.NewIdentResult? = { result ->
   result as? Result.NewIdentResult
@@ -19,8 +23,7 @@ val getSerialNumberResult: (Result?) -> Result.IdentResult? = { result ->
 }
 
 val isOrderResultFull: (Result.OrderResult) -> Boolean = { orderResult ->
-  orderResult.resultOrder.countItems <=
-          orderResult.assignedSerialNumberPositions.count()
+  orderResult.orderDB.countItems <= orderResult.serialNumbers.count()
 }
 
 fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) -> Unit): Result? {
@@ -30,23 +33,20 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
   } else {
     setErrorMessage("")
 
-    if (response != null && response.resultOrder != null) {
-      if (response.resultSerialNumber == null) {
-        return Result.OrderResult(
-          resultOrder = response.resultOrder.copy(),
-          assignedSerialNumberPositions = response.assignedSerialNumberPositions
-            ?: emptyList(),
-          isIdentAddedToOrder = response.isIdentAddedToOrder ?: false,
+    if (response != null && response.orderDB != null ) {
+         return Result.OrderResult(
+          orderDB = response.orderDB.copy(),
+          components = response.components ?: emptyList(),
+          serialNumbers = response.serialNumbers ?: emptyList()
         )
-      } else {
+    }
+
+    if (response != null && response.orderResult != null && response.serialNumberDB != null ) {
         return Result.IdentResult(
-          resultOrder = response.resultOrder.copy(),
-          assignedSerialNumberPositions = response.assignedSerialNumberPositions
-            ?: emptyList(),
-          isIdentAddedToOrder = response.isIdentAddedToOrder ?: false,
-          resultSerialNumber = response.resultSerialNumber.copy()
+          orderResult = response.orderResult.copy(),
+          serialNumberDB = response.serialNumberDB.copy(),
+          children = response.children ?: emptyList()
         )
-      }
     }
 
     if (response != null && response.newIdentNumber != null) {
@@ -60,10 +60,11 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
 }
 
 fun getNotAssignedPositions (orderResult: Result.OrderResult): MutableList<Int> {
-  val lastItem = orderResult.resultOrder.countItems - 1
+  val lastItem = orderResult.orderDB.countItems - 1
   val assignedSerialNumberPositions =
-    orderResult.assignedSerialNumberPositions
+    orderResult.serialNumbers.map {serialNumber -> serialNumber.position }
   val notAssignedPositions: MutableList<Int> = mutableListOf()
+
   for ( i in 0..lastItem) {
     val num = (i + 1) * 10
 
@@ -73,4 +74,16 @@ fun getNotAssignedPositions (orderResult: Result.OrderResult): MutableList<Int> 
   }
 
   return notAssignedPositions
+}
+
+fun saveScanToLocal(data: String, prefs: SharedPreferences) {
+  val saved = prefs.getString("scans", "[]")
+  val items = try {
+    JSONArray(saved)
+  } catch (_: Exception) {
+    JSONArray()
+  }
+
+  items.put(data)
+  prefs.edit { putString("scans", items.toString()) }
 }

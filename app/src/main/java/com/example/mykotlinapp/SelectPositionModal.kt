@@ -34,18 +34,20 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Dialog
-
+import com.example.mykotlinapp.actions.actionApplySelectedPosition
 
 
 @Composable
 
 fun SelectItemModal(
     positions: List<Int>,
-    onSelect: (Int) -> Unit,
     onClose: () -> Unit,
-    prefix: String
+    handleSelectPosition: (Int) -> Unit
 ) {
-     Dialog(onDismissRequest = onClose) {
+     val prefix = "Position"
+
+
+      Dialog(onDismissRequest = onClose) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             tonalElevation = 6.dp
@@ -61,7 +63,8 @@ fun SelectItemModal(
               positions.forEach { position ->
                   Column(modifier = Modifier
                       .clickable(onClick = {
-                          onSelect(position)
+                          //onSelect(position)
+                          handleSelectPosition(position)
                       })
                       .background(Color.Blue)
                       .fillMaxWidth()

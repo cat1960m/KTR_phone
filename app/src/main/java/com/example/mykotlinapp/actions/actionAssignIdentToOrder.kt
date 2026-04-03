@@ -9,14 +9,14 @@ import com.example.mykotlinapp.getSerialNumberResult
 suspend fun actionAssignIdentToOrder (
     setErrorMessage: (String) ->Unit,
     clearNotAssignedPositions: () -> Unit,
-    setIdentAssignedNumber: (String) -> Unit,
+    onIdentAssignedToOrder: (String) -> Unit,
     setFirstScanResult: (Result) -> Unit,
     isFirstOrderResult: Boolean,
-    scaBody: ScanBody,
-    context: Context)
+    identAssignBody: ScanBody.IdentAssignBody,
+    context: Context): Result.IdentResult?
 {
     val responseScanData : Result?= actionSendScan(
-        scaBody,
+        identAssignBody,
         setErrorMessage = setErrorMessage,
         context = context
     )
@@ -28,20 +28,19 @@ suspend fun actionAssignIdentToOrder (
             getSerialNumberResult(responseScanData)
 
         if (identResult != null) {
-            setIdentAssignedNumber(identResult.resultSerialNumber.sn)
+            onIdentAssignedToOrder(identResult.serialNumberDB.sn)
 
             if (isFirstOrderResult) {
                 // if we Start Scan from Order - renew it
-                val orderResultNew = Result.OrderResult(
-                    resultOrder = identResult.resultOrder.copy(),
-                    assignedSerialNumberPositions = identResult.assignedSerialNumberPositions,
-                    isIdentAddedToOrder = identResult.isIdentAddedToOrder
-                )
-
-                setFirstScanResult(orderResultNew)
+                setFirstScanResult(identResult.orderResult.copy())
+            } else {
+                setFirstScanResult(identResult);
+                //!!!!
             }
-            return
+            return identResult;
         }
      }
-     setErrorMessage("Can not assign ident to order")
+
+     //setErrorMessage("Can not assign ident to order")
+     return null;
 }

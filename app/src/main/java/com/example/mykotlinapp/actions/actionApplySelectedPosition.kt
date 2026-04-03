@@ -10,7 +10,7 @@ suspend fun actionApplySelectedPosition(
     position: Int,
     setErrorMessage: (String) -> Unit,
     clearNotAssignedPositions: () -> Unit,
-    setIdentAssignedNumber: (String) -> Unit,
+    onIdentAssignedToOrder: (String) -> Unit,
     setFirstScanResult: (Result) -> Unit,
     firstScanResult: Result,
     lastScanResult: Result?,
@@ -23,36 +23,33 @@ suspend fun actionApplySelectedPosition(
     val lastNewIdentResult = getNewIdentResult(lastScanResult)
     val lastOrderResult = getOrderResult(lastScanResult)
 
-    var identScanData = ""
-    var orderNumber = ""
-
-    if (firstNewIdentResult != null && lastOrderResult != null) {
-        identScanData = firstNewIdentResult.identScanData
-        orderNumber = lastOrderResult.resultOrder.number
+    val identAssignBody: ScanBody.IdentAssignBody? = when {
+        firstNewIdentResult != null && lastOrderResult != null -> ScanBody.IdentAssignBody(
+            identScanData = firstNewIdentResult.identScanData,
+            newIdentNumber = firstNewIdentResult.newIdentNumber,
+            currentOrderNumber = lastOrderResult.orderDB.order,
+            position = position
+        )
+        firstOrderResult != null && lastNewIdentResult != null -> ScanBody.IdentAssignBody(
+            identScanData = lastNewIdentResult.identScanData,
+            newIdentNumber = lastNewIdentResult.newIdentNumber,
+            currentOrderNumber = firstOrderResult.orderDB.order,
+            position = position
+        )
+        else -> null
     }
 
-    if (firstOrderResult != null && lastNewIdentResult != null) {
-        identScanData = lastNewIdentResult.identScanData
-        orderNumber = firstOrderResult.resultOrder.number
+    if(identAssignBody === null) {
+        return;
     }
-
-    if (identScanData.isEmpty() || orderNumber.isEmpty()) {
-        return
-    }
-
-    val scaBody = ScanBody(
-        data = identScanData,
-        currentOrderNumber = orderNumber,
-        position = position
-    )
 
     actionAssignIdentToOrder(
         setErrorMessage = setErrorMessage,
         clearNotAssignedPositions,
-        setIdentAssignedNumber,
-        setFirstScanResult,
-        firstOrderResult != null,
-        scaBody,
+        onIdentAssignedToOrder,
+        setFirstScanResult=setFirstScanResult,
+        isFirstOrderResult = firstOrderResult != null,
+        identAssignBody= identAssignBody,
         context = context
     )
 }
