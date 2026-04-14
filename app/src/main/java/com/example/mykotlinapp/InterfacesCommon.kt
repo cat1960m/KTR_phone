@@ -1,57 +1,75 @@
 package com.example.mykotlinapp
 
-data class SerialNumberDB(
+data class SerialNumberChildN(
     val id: Int =0,
     val sn: String="",
-    val scanId: Int =0,
-    val orderId: Int? = null,
-    val position: Int =0,
-    val parentId: Int? = null,
+    val materialNumber: String?=null
 )
 
-data class SerialNumberChild(
-    val id: Int =0,
-    val sn: String="",
-    val materials: String?=null
-)
+data class Batch(
+    val batchId: Int =0,
+    val batchName: String ="",
+    val batchCount: Int =0,
+    val materialNumber: String ="",
+  )
 
-data class ComponentDB(
-    val materials: String ="",
-    val details: String= "",
-    val countItems: Int =0,
-    val isBatch: Boolean =false,
-    val id: Int=0,
-)
-data class OrderDB(
-    val id: Int =0,
-    val order: String = "",
-    val details: String? = null,
-    val materials: String="",
+
+
+open  class MaterialComponentInfo(
+    val materialId: Int=0,
+    val materialNumber: String = "",
+    val materialDetails: String = "",
     val countItems: Int = 0,
+    val isBatch: Boolean = false
+)
+class OrderComponentInfo(
+    val position: Int =0,
+    materialId: Int,
+    materialNumber: String,
+    materialDetails: String,
+    countItems: Int,
+    isBatch: Boolean
+): MaterialComponentInfo(materialId, materialNumber, materialDetails, countItems, isBatch)
+
+
+
+data class SerialNumberN(
+    val id: Int =0,
+    val sn: String="",
     val scanId: Int =0,
-    val status: String="",
-    val isProduction: Boolean=false
+    val orderId:Int =0,
+    val parentId: Int? =null,
+    val status: String? = null,
+    val materialId: Int =0,
+    val materialNumber: String="",
+    val materialDetails: String="",
+    val customerSN:  String? = null,
+    val supplierSN: String ? = null
 )
 
-
+data class OrderData(
+    val id: Int =0,
+    val orderNumber: String = "",
+    val status: String="",
+    val scanId: Int =0,
+    val isProduction: Boolean=false,
+)
 
 sealed class Result {
-  data class OrderResult(
-        val orderDB: OrderDB = OrderDB(),
-        val components:List<ComponentDB> = emptyList(),
-        val serialNumbers: List<SerialNumberDB> = emptyList(),
-     ): Result()
-
-    data class ErrorResult(
-        val errorMessage: String = ""
+    data class OrderResultN(
+        val orderData: OrderData = OrderData(),
+        val orderComponentInfoList: List<OrderComponentInfo> = emptyList(),
+        val assignedSerialNumbers: List<SerialNumberN> =emptyList(),
+        var selectedPosition: Int? = null
     ): Result()
 
-
-    data class IdentResult(
-        val serialNumberDB: SerialNumberDB= SerialNumberDB(),
-        val orderResult: OrderResult = OrderResult(),
-        val children: List<SerialNumberChild> = emptyList()
-   ): Result()
+    data class IdentResultN(
+        val serialNumber: SerialNumberN= SerialNumberN(),
+        val orderResult: OrderResultN = OrderResultN(),
+        val children: List<SerialNumberChildN> = emptyList(),
+        val batches: List<Batch> = emptyList(),
+        val materialComponentInfoList: List<MaterialComponentInfo> = emptyList(),
+    ): Result()
 
     data class NewIdentResult(
         val newIdentNumber: String = "",
@@ -62,31 +80,46 @@ sealed class Result {
 sealed class ScanBody {
     data class ScanOrderBody (
         val data: String = "",
-        val details: String? = null,
-    ): ScanBody()
+        val newIdentNumber: String = "",
+        val identScanData: String = "",
+     ): ScanBody()
 
     data class ScanHomeBody (
         val data: String = "",
-        val details: String? = null,
     ): ScanBody()
 
-    data class IdentAssignBody (
-        val newIdentNumber: String ="",
-        val identScanData: String = "",
-        val currentOrderNumber: String = "",
-        val position: Int = 0,
-    ): ScanBody()
+
 
     data class ScanIdentBody(
         val data: String = "",
-        val details: String? = null,
-        val currentOrderNumber: String? = null
+        val currentOrderNumber: String = "",
+        val selectedPosition: Int = 0,
     ): ScanBody()
 
-    data class ScanInstallBody(
+    data class IdentAssignBodyN (
+        val newIdentNumber: String ="",
+        val identScanData: String = "",
+        val currentOrderNumber: String = "",
+        val selectedPosition: Int = 0
+    ): ScanBody()
+
+    data class ScanInstallBodyN(
         val data: String = "",
-        val parentSN: String = "",
-        val materials: String = "",
+        val sn: String = "",
+        val materialNumber: String? = null,
+    ): ScanBody()
+
+    data class BatchBody (
+        val name: String = "",
+        val count: Int = 0,
+        val materialNumber: String = "",
+        val serialNumber: String = ""
+    ): ScanBody()
+
+    data class SNBody (
+        val value: String = "",
+        val isClient: Boolean = true,
+        val serialNumber: String = ""
     ): ScanBody()
 }
 

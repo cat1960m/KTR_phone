@@ -7,19 +7,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
+import com.example.mykotlinapp.Dimens
 
 @Composable
 fun ManualPanel(modifier: Modifier) {
     Column(modifier = modifier
         .fillMaxWidth()
         .background(Color.Black)
-        .padding(vertical = 10.dp)
+        .padding(vertical = Dimens.GapSize)
     ) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
                 .background(Color.White)
-                .padding(10.dp),
+                .padding(Dimens.GapSize),
         ) {
 
             Text("Manual")

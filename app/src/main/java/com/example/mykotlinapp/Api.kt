@@ -8,13 +8,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 interface ApiService {
-   /*
-    @POST("scan")
-    suspend fun scan(
-        @Body body: ScanBody,
-        @Header("Authorization") token: String?
-    ): Response<ScanResult?>
-*/
+
     @POST("scan/order")
     suspend fun scanOrder(
        @Body body: ScanBody.ScanOrderBody,
@@ -35,20 +29,37 @@ interface ApiService {
 
     @POST("scan/assign")
     suspend fun scanAssign(
-        @Body body: ScanBody.IdentAssignBody,
+        @Body body: ScanBody.IdentAssignBodyN,
         @Header("Authorization") token: String?
     ): Response<ScanResult?>
 
     @POST("scan/install")
     suspend fun scanInstall(
-        @Body body: ScanBody.ScanInstallBody,
+        @Body body: ScanBody.ScanInstallBodyN,
         @Header("Authorization") token: String?
     ): Response<ScanResult?>
-    @DELETE("sn/{id}")
+    @DELETE("sn/assign/{serialNumber}")
     suspend fun deleteAssignment(
-        @Path("id") id: Int,
+        @Path("serialNumber") serialNumber: String,
         @Header("Authorization") token: String?
     ): Response<Unit>
+
+    @DELETE("sn/install/{serialNumber}")
+    suspend fun deleteInstall(
+        @Path("serialNumber") serialNumber: String,
+        @Header("Authorization") token: String?
+    ): Response<Unit>
+    @POST("sn/batch")
+    suspend fun batch(
+        @Body body: ScanBody.BatchBody,
+        @Header("Authorization") token: String?
+    ): Response<ScanResult?>
+
+    @POST("sn/addSN")
+    suspend fun addSN(
+        @Body body: ScanBody.SNBody,
+        @Header("Authorization") token: String?
+    ): Response<ScanResult?>
 
     @POST("login")
     suspend fun login(

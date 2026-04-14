@@ -8,17 +8,21 @@ enum class MenuIIcons {
     LIST,
     RECORD,
     BOLT,
-    INFO
+    INFO,
+    UNDO,
+    REDO,
+    CHECK
 }
 
 enum class OldIdentMode {
     BASE,
     TEST,
     REGISTER,
-    ADD_SN
+
+
+    BATCH,
+    ADD_SN,
+    ADD_C,
+    ADD_S,
 }
 
-enum class Mode {
-    IDENT,
-    ORDER
-}

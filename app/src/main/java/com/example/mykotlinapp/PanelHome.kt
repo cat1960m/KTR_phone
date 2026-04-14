@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.mykotlinapp.Dimens
 import com.example.mykotlinapp.MenuItem
 import com.example.mykotlinapp.MenuIIcons
 import com.example.mykotlinapp.R
@@ -36,7 +37,7 @@ fun PanelHome(modifier: Modifier,  onSetManual: ()-> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top=10.dp)
+                .padding(top= Dimens.GapSize)
                 .background(Color.White)
                 .weight(1f)
         ) {
@@ -57,17 +58,17 @@ fun PanelHome(modifier: Modifier,  onSetManual: ()-> Unit) {
                     Text("• ", fontSize = 20.sp)
                     Text("KTR IDENT", fontSize = 25.sp)
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(Dimens.GapSize))
                 Row {
                     Text("• ", fontSize = 20.sp)
                     Text("Production order", fontSize = 25.sp)
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(Dimens.GapSize))
                 Row {
                     Text("• ", fontSize = 20.sp)
                     Text("Order", fontSize = 25.sp)
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(Dimens.GapSize))
                 Row {
                     Text("• ", fontSize = 20.sp)
                     Text("Information label", fontSize = 25.sp)
@@ -95,7 +96,7 @@ fun PanelHome(modifier: Modifier,  onSetManual: ()-> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp)
+                .padding(vertical = Dimens.GapSize)
                 .background(Color.White)
         ) {
 

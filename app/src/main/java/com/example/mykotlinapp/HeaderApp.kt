@@ -20,7 +20,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun Header(name: String,  isArrow: Boolean, onPress: () -> Unit) {
+fun HeaderApp(state: OldIdentMode,onPress: () -> Unit, result: Result?,
+              isManual: Boolean, isHome: Boolean, goHome: () -> Unit) {
+    val name:String = when(result) {
+        is Result.IdentResultN -> when (state) {
+            OldIdentMode.BASE -> "KTR IDENT"
+            OldIdentMode.TEST -> "KTR TEST"
+            OldIdentMode.REGISTER -> "Register build-in components..."
+            OldIdentMode.ADD_SN -> "Client/Supplier SN"
+            OldIdentMode.ADD_C -> "Add Client SN"
+            OldIdentMode.ADD_S -> "Add Supplier SN"
+            OldIdentMode.BATCH -> "Enter batch and quantity"
+        }
+        is Result.OrderResultN -> if(result.orderData.isProduction) "Production order" else "Order"
+        is Result.NewIdentResult -> "KTR IDENT"
+        else -> if(isManual) "Manual" else ""
+    }
+
+    val isArrow: Boolean = !isHome
+
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -41,4 +60,3 @@ fun Header(name: String,  isArrow: Boolean, onPress: () -> Unit) {
         }
     }
 }
-

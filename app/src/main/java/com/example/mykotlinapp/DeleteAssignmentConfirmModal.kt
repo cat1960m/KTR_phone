@@ -17,53 +17,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import androidx.compose.ui.window.Dialog
-import com.example.mykotlinapp.actions.actionDeleteSNAssignment
-
-
 
 @Composable
-fun DeleteAssignmentConfirmModals(
-    setErrorMessage: (String) -> Unit,
-    goHome: () -> Unit,
-    firstScanResult: Result?,
-    setInfoMessage: (InfoMessage?) -> Unit,
-    context: Context
+fun DeleteConfirmModals(
+     onDelete: () -> Unit,
+     textMenu: String,
+     textModal: String,
+     icon: MenuIIcons,
+
 )  {
 
     var isModalShown by remember { mutableStateOf(false) }
 
-    val scope = rememberCoroutineScope()
-
-    val handleDeleteAssignment : () -> Unit = {
-        scope.launch {
-            actionDeleteSNAssignment(
-                firstScanResult = firstScanResult,
-                context = context,
-                onDelete = {
-                    setInfoMessage(InfoMessage(message="Assignment deleted"))
-                    goHome()
-                 },
-                setErrorMessage = setErrorMessage
-            )
-
-        }
-    }
-
     Column {
         MenuItem(
-            text = "Delete assignment",
+            text = textMenu,
             onPress = {
                 isModalShown = true
 
             },
-            icon = MenuIIcons.DELETE,
+            icon =icon,
             header = null
 
         )
@@ -77,28 +55,28 @@ fun DeleteAssignmentConfirmModals(
                         modifier = Modifier
                              .fillMaxWidth()
                             .background(Color(0x00EEEEEE))
-                            .padding(10.dp)
+                            .padding(Dimens.GapSize)
                     ) {
                         Text(text = "Are you sure?")
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(Dimens.GapSize))
                         Row(modifier = Modifier
                              .fillMaxWidth()
                             .background(Color.Green)
-                            .padding(horizontal = 10.dp, vertical = 25.dp)
+                            .padding(horizontal = Dimens.GapSize, vertical = 25.dp)
 
                             .clickable {
 
-                                handleDeleteAssignment()
+                                onDelete()
                                 isModalShown = false
                             },horizontalArrangement = Arrangement.Center) {
-                            Text(text = "DELETE ASSIGNMENT")
+                            Text(text = textModal)
                         }
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(Dimens.GapSize))
 
                         Row(modifier = Modifier
                              .fillMaxWidth()
                             .background(Color.Red)
-                            .padding(horizontal = 10.dp, vertical = 25.dp)
+                            .padding(horizontal = Dimens.GapSize, vertical = 25.dp)
                             .clickable {
                                 isModalShown = false
                             }, horizontalArrangement = Arrangement.Center){
@@ -106,8 +84,6 @@ fun DeleteAssignmentConfirmModals(
                         }
 
                     }
-
-
                 }
             }
         }

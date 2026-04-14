@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.sp
 fun InfoPanel(responseScanData: Result?) {
     val newIdentResult: Result.NewIdentResult? =
         getNewIdentResult(responseScanData)
-    val serialNumberResult: Result.IdentResult? =
+    val serialNumberResult: Result.IdentResultN? =
         getSerialNumberResult(responseScanData)
-    val orderResult: Result.OrderResult? = getOrderResult(responseScanData)
+    val orderResult: Result.OrderResultN? = getOrderResult(responseScanData)
 
     val itemsToShow = ItemsToShow(
         numberItem = "",
@@ -41,46 +41,65 @@ fun InfoPanel(responseScanData: Result?) {
     }
 
     if (orderResult != null) {
-        itemsToShow.numberItem = orderResult.orderDB.order
+        val selInfo = getSelInfo(orderResult)
+        val assignedCount  = getCountAssignedSN(orderResult, selInfo)
+        itemsToShow.numberItem = orderResult.orderData.orderNumber
 
-        itemsToShow.countAssignedSerialNumbers =
-            orderResult.serialNumbers.count()
-        itemsToShow.materials = orderResult.orderDB.materials
-        itemsToShow.status = "In progress"
-        itemsToShow.assigned =
-            "${itemsToShow.countAssignedSerialNumbers}/${orderResult.orderDB.countItems}"
-        itemsToShow.description = orderResult.orderDB.details ?: ""
+        itemsToShow.countAssignedSerialNumbers = assignedCount
+
+        itemsToShow.materials = selInfo?.materialNumber  ?: ""
+        itemsToShow.status = orderResult.orderData.status
+        itemsToShow.assigned ="${assignedCount}/${selInfo?.countItems ?: 0}"
+        itemsToShow.description = selInfo?.materialDetails ?: ""
     }
 
     if (serialNumberResult != null) {
-        val orderDB = serialNumberResult.orderResult.orderDB
-        itemsToShow.numberItem = serialNumberResult.serialNumberDB.sn
-        itemsToShow.info = itemsToShow.numberItem
 
-        itemsToShow.countAssignedSerialNumbers =
-            serialNumberResult.orderResult.serialNumbers.count()
-        itemsToShow.materials = orderDB.materials
-        itemsToShow.status = orderDB.status
-        itemsToShow.assigned = "${itemsToShow.countAssignedSerialNumbers}/${orderDB.countItems}"
-        itemsToShow.description = orderDB.details ?: ""
-        itemsToShow.order = orderDB.order
+        val order = serialNumberResult.orderResult;
+        val selInfo = getSelInfo(order)
+        val assignedCount  = getCountAssignedSN(order, selInfo)
+        itemsToShow.numberItem = serialNumberResult.serialNumber.sn
+        itemsToShow.info = itemsToShow.numberItem //
+
+        itemsToShow.countAssignedSerialNumbers = assignedCount
+        itemsToShow.materials = selInfo?.materialNumber  ?: ""
+        itemsToShow.status =  serialNumberResult.serialNumber.status
+        itemsToShow.assigned ="${assignedCount}/${selInfo?.countItems ?: 0}"
+        itemsToShow.description =  selInfo?.materialDetails ?: ""
+        itemsToShow.order = order.orderData.orderNumber
     }
 
     Column(modifier = Modifier
         .fillMaxWidth()
-        .padding(top=10.dp)
+        .padding(top=Dimens.GapSize)
         .background(Color.Black)) {
-        Column(modifier = Modifier.background(Color.White).fillMaxWidth().padding(10.dp)) {
-            Row(horizontalArrangement = Arrangement.Center) {
+        Column(modifier = Modifier.background(Color.White).fillMaxWidth().padding(Dimens.GapSize)) {
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = itemsToShow.numberItem,
-                    fontSize = 12.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight(700)
                 )
             }
-            Row {
-                Text(itemsToShow.description ?: "")
+            if (orderResult != null && orderResult.orderComponentInfoList.count() >1) {
+                Row(horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp).background((Color.LightGray))
+                ) {
+                    Text(
+                        text = "position ${(orderResult.selectedPosition ?: "")} ",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight(700)
+                    )
+                }
             }
+
+            Row {
+                Text(itemsToShow.description ?: "", fontSize = 18.sp)
+            }
+
+
+
             Row {
                 Column {
                     if(itemsToShow.materials != null) {Row { Text("Materials:") }}
@@ -100,3 +119,4 @@ fun InfoPanel(responseScanData: Result?) {
 
     }
 }
+

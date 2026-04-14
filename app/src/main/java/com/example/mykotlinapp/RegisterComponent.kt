@@ -11,39 +11,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.mykotlinapp.ComponentDB
-import com.example.mykotlinapp.InfoMessage
+import com.example.mykotlinapp.BORDER_COLOR
+import com.example.mykotlinapp.BodyHeader
+import com.example.mykotlinapp.Dimens
 import com.example.mykotlinapp.Result
-import androidx.compose.runtime.setValue  // it is needed for remember- important!!
-import java.nio.file.WatchEvent
+import com.example.mykotlinapp.MaterialComponentInfo
 
 @Composable
-fun ShowCompnent(component: ComponentDB, installed: Int, isSelected: Boolean) {
-    Column(modifier = Modifier.fillMaxWidth() //.padding(vertical=10.dp)
+fun ShowCompnent(component: MaterialComponentInfo, installed: Int, isSelected: Boolean) {
+
+    val isFull = installed >= component.countItems;
+    val color = if(isFull ) Color(0xFF00FF00) else  Color.LightGray
+    Column(modifier = Modifier.fillMaxWidth() //.padding(vertical=Dimens.GapSize)
         .then(
             if (isSelected) {
-                Modifier.border(2.dp, Color(0xFFDD8888))
+                Modifier.border(2.dp, Color(BORDER_COLOR))
             } else {
                 Modifier
             }
         ).padding(vertical=5.dp))
     {
-        Row(modifier = Modifier.fillMaxWidth().background(Color.LightGray)
-            .padding(horizontal = 10.dp, vertical = 5.dp))
+        Row(modifier = Modifier.fillMaxWidth().background(color)
+            .padding(horizontal = Dimens.GapSize, vertical = 5.dp))
         {
              Text(text = "${installed}/${component.countItems}", fontSize = 18.sp)
              Row(modifier = Modifier.weight(1f),
@@ -53,61 +50,66 @@ fun ShowCompnent(component: ComponentDB, installed: Int, isSelected: Boolean) {
              }
         }
         Row(modifier = Modifier.fillMaxWidth().background(Color(0xFFEFEFEF))
-            .padding(horizontal = 10.dp, vertical = 5.dp))
+            .padding(horizontal = Dimens.GapSize, vertical = 5.dp))
         {
-            Text(text = component.details)
+            Text(text = component.materialDetails)
         }
 
     }
 }
 
-
 @Composable
 fun RegisterComponent(
-    identResult: Result.IdentResult,
-    setErrorMessage: (String) -> Unit,
-    setInfoMessage : (InfoMessage?) -> Unit,
-    context: Context,
-    selectedMaterials: String?,
-    setSelectedMaterials: (String?) -> Unit
+    identResult: Result.IdentResultN,
+     selectedMaterialNumber: String?,
+    setSelectedMaterialNumber: (String?) -> Unit,
+    setBatchMaterialComponent: (MaterialComponentInfo?) -> Unit
+
 ){
-
-    // var selectedMaterials by remember { mutableStateOf<String?>(identResult.orderResult.components.find { it -> !it.isBatch }?.materials) }
-    val handleSelect:(ComponentDB)-> Unit ={component ->
-         setSelectedMaterials(if(component.isBatch) null else component.materials)
+    val handleSelect:(MaterialComponentInfo)-> Unit ={ component ->
+        if(!component.isBatch) {
+            setSelectedMaterialNumber(component.materialNumber)
+            setBatchMaterialComponent(null)
+        }  else {
+            setBatchMaterialComponent(component)
+            setSelectedMaterialNumber(null)
+        }
     }
-
 
     DisposableEffect(Unit) {
         // This runs when the composable ENTERS composition
-        setSelectedMaterials(identResult.orderResult.components.find { !it.isBatch }?.materials)
+        setSelectedMaterialNumber(identResult.materialComponentInfoList.find { !it.isBatch }?.materialNumber)
 
         onDispose {
             // This runs when the composable LEAVES composition
-            setSelectedMaterials(null)
+            setSelectedMaterialNumber(null)
         }
     }
-     val str = (if(identResult.children.count() > 0)
-         identResult.children[0].materials
-     else "no") ?: ""
+    Log.d("----------------iii", "identResult =" + identResult.toString())
      Log.d("----------------iii", identResult.children.count().toString())
-
 
     Column(modifier = Modifier
         .fillMaxWidth()
         .verticalScroll(rememberScrollState()))
     {
-        BodyHeader(text = "Component overview")
-        identResult.orderResult.components.forEach {
-            component -> Column(modifier = Modifier.clickable {
+        BodyHeader(text ="Component overview")
+
+        identResult.materialComponentInfoList.forEach { component ->
+            Column(modifier = Modifier.clickable {
                 handleSelect(component)
             }) {
-                ShowCompnent(component = component,
-                    installed = identResult.children.filter{it.materials == component.materials}.count(),
-                    isSelected = component.materials == selectedMaterials)
-                Spacer(modifier = Modifier.height(15.dp))
+                Column {
+                    ShowCompnent(
+                        component = component,
+                        installed = if(component.isBatch)
+                                identResult.batches.find{it.materialNumber  == component.materialNumber}?.batchCount ?: 0
+                            else
+                                identResult.children.filter { it.materialNumber == component.materialNumber }.count(),
+                        isSelected = component.materialNumber == selectedMaterialNumber
+                    )
+                    Spacer(modifier = Modifier.height(15.dp))
+                }
             }
         }
     }
-
 }

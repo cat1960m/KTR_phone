@@ -9,22 +9,64 @@ val getNewIdentResult: (Result?) -> Result.NewIdentResult? = { result ->
   result as? Result.NewIdentResult
 }
 
-val getOrderResult: (Result?) -> Result.OrderResult? = { result ->
-  when (result) {
-    is Result.IdentResult -> null
-    is Result.OrderResult -> result
-    else -> null
+val getOrderResult: (Result?) -> Result.OrderResultN? = { result ->
+  result as? Result.OrderResultN
+}
+
+val getSerialNumberResult: (Result?) -> Result.IdentResultN? = { result ->
+  result as? Result.IdentResultN
+}
+
+fun getSelInfo(orderResult: Result.OrderResultN): OrderComponentInfo? {
+  return orderResult.orderComponentInfoList.find{item -> item.position == orderResult.selectedPosition}
+}
+
+fun getCountAssignedSN(orderResult: Result.OrderResultN, selInfo:OrderComponentInfo?): Int {
+  return    orderResult.assignedSerialNumbers
+    .filter{item -> item.materialNumber == selInfo?.materialNumber}.count()
+}
+
+fun isOrderResultFull(orderResult: Result.OrderResultN):Boolean{
+  val selInfo = getSelInfo(orderResult)
+  val countAssigned = getCountAssignedSN(orderResult,selInfo)
+  val neededCount = selInfo?.countItems ?: 0
+
+  return neededCount <= countAssigned
+}
+
+fun getPositionOrNull(result: Result): Int? {
+  var orderResult: Result.OrderResultN? = null;
+
+  if (result is Result.OrderResultN) {
+    orderResult = result as Result.OrderResultN
   }
+
+  if (result is Result.IdentResultN){
+    orderResult = result.orderResult
+  }
+
+  if (orderResult != null) {
+    val countInfo = orderResult.orderComponentInfoList.count();
+
+    if (countInfo == 1) {
+      return orderResult.orderComponentInfoList[0].position
+    }
+  }
+
+  return null;
+}
+
+fun getFirstPosition(orderResult: Result.OrderResultN): Int {
+  val countInfo = orderResult.orderComponentInfoList.count();
+
+  if(countInfo > 0 ) {
+    return orderResult.orderComponentInfoList[0].position
+  }
+
+  return DEFAULT_POSITION;
 }
 
 
-val getSerialNumberResult: (Result?) -> Result.IdentResult? = { result ->
-  result as? Result.IdentResult
-}
-
-val isOrderResultFull: (Result.OrderResult) -> Boolean = { orderResult ->
-  orderResult.orderDB.countItems <= orderResult.serialNumbers.count()
-}
 
 fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) -> Unit): Result? {
   if (response?.errorMessage != null && response.errorMessage.isNotEmpty()) {
@@ -33,19 +75,22 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
   } else {
     setErrorMessage("")
 
-    if (response != null && response.orderDB != null ) {
-         return Result.OrderResult(
-          orderDB = response.orderDB.copy(),
-          components = response.components ?: emptyList(),
-          serialNumbers = response.serialNumbers ?: emptyList()
+    if (response != null && response.orderData != null ) {
+         return Result.OrderResultN(
+          orderData = response.orderData.copy(),
+           response.orderComponentInfoList ?: emptyList(),
+           response.assignedSerialNumbers ?: emptyList(),
+           selectedPosition = response.selectedPosition
         )
     }
 
-    if (response != null && response.orderResult != null && response.serialNumberDB != null ) {
-        return Result.IdentResult(
+    if (response != null && response.orderResult != null && response.serialNumber != null ) {
+        return Result.IdentResultN(
           orderResult = response.orderResult.copy(),
-          serialNumberDB = response.serialNumberDB.copy(),
-          children = response.children ?: emptyList()
+          serialNumber = response.serialNumber.copy(),
+          children = response.children ?: emptyList(),
+          batches = response.batches ?: emptyList(),
+          materialComponentInfoList = response.materialComponentInfoList ?: emptyList(),
         )
     }
 
@@ -59,22 +104,6 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
   return null;
 }
 
-fun getNotAssignedPositions (orderResult: Result.OrderResult): MutableList<Int> {
-  val lastItem = orderResult.orderDB.countItems - 1
-  val assignedSerialNumberPositions =
-    orderResult.serialNumbers.map {serialNumber -> serialNumber.position }
-  val notAssignedPositions: MutableList<Int> = mutableListOf()
-
-  for ( i in 0..lastItem) {
-    val num = (i + 1) * 10
-
-    if (num !in assignedSerialNumberPositions) {
-      notAssignedPositions.add(num)
-    }
-  }
-
-  return notAssignedPositions
-}
 
 fun saveScanToLocal(data: String, prefs: SharedPreferences) {
   val saved = prefs.getString("scans", "[]")

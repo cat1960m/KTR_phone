@@ -1,11 +1,14 @@
 package com.example.mykotlinapp
+import BottomView
 import ErrorModal
 import ManualPanel
 import PanelHome
-import Scan
-import android.util.Log
+import actionNewScan
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -19,20 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.mykotlinapp.actions.actionSendScan
 import kotlinx.coroutines.launch
 
 @Composable
 fun Work() {
-
+    var state by remember { mutableStateOf(value = OldIdentMode.BASE) }
     var isManual by remember { mutableStateOf(false) }
     var firstScanResult by remember { mutableStateOf<Result?>(null) }
-    var lastScanResult by remember { mutableStateOf<Result?>(value = null) }
-    var notAssignedPositions by remember { mutableStateOf<List<Int>>(listOf()) }
+    var lastOrderResult by remember { mutableStateOf<Result.OrderResultN?>(value = null) }
     var errorMessage by remember { mutableStateOf("") }
     var infoMessage by remember { mutableStateOf<InfoMessage?>(null) }
     var scanText by remember { mutableStateOf("") }
-    var selectedMaterials by remember { mutableStateOf<String?>(value=null) }
+    var selectedMaterialNumber by remember { mutableStateOf<String?>(value=null) }
 
 
     val scope = rememberCoroutineScope()
@@ -41,315 +42,117 @@ fun Work() {
 
     val  goHome = {
         firstScanResult =null
+        lastOrderResult = null
         isManual =false
         errorMessage=""
-
+        state=OldIdentMode.BASE
     }
 
+    val goToState = {value: OldIdentMode -> state =value}
+    val goToBase = {goToState(OldIdentMode.BASE)}
+    val goToRegister = {goToState(OldIdentMode.REGISTER)}
+    val goToAddSN ={goToState(OldIdentMode.ADD_SN)}
 
-    suspend fun actionAssignIdentToOrder1 (
-         identAssignBody: ScanBody.IdentAssignBody): Result.IdentResult?
-     {
-
-        val responseScanData : Result?= actionSendScan(
-            identAssignBody,
-            setErrorMessage ={ data: String -> errorMessage = data },
-            context = context
-        )
-
-        if(responseScanData != null) {
-            notAssignedPositions = emptyList()
-
-            val identResult: Result.IdentResult? =
-                getSerialNumberResult(responseScanData)
-
-            if (identResult != null) {
-                infoMessage = InfoMessage(header = "KTR Ident assigned", message = identResult.serialNumberDB.sn)
-                lastScanResult = null
-                errorMessage =""
-
-                if (firstScanResult is Result.OrderResult) {
-                    // if we Start Scan from Order - renew it
-                    firstScanResult = identResult.orderResult.copy()
-                    val isFullOrder = isOrderResultFull(firstScanResult as Result.OrderResult)
-                    if (isFullOrder) {
-                       // goHome()
-                    }
-
-                } else if (firstScanResult is Result.NewIdentResult){
-                    firstScanResult = identResult
-                   // goHome()
-                    //!!!!
-                }
-                return identResult;
-            }
+    val onBack:()->Unit = when(firstScanResult) {
+        is Result.IdentResultN -> when (state) {
+            OldIdentMode.BASE -> goHome
+            OldIdentMode.TEST -> goToBase
+            OldIdentMode.REGISTER -> goToBase
+            OldIdentMode.ADD_SN -> goToBase
+            OldIdentMode.ADD_C -> goToAddSN
+            OldIdentMode.ADD_S -> goToAddSN
+            OldIdentMode.BATCH -> goToRegister
         }
-         return null;
+        is Result.OrderResultN -> goHome
+        is Result.NewIdentResult -> goHome
+        else -> if(isManual) goHome else ({} as () -> Unit)
     }
 
-    suspend fun actionApplySelectedPosition1(
-        position: Int
-    ) {
-        val firstNewIdentResult: Result.NewIdentResult? =
-            getNewIdentResult(firstScanResult)
-        val firstOrderResult: Result.OrderResult? = getOrderResult(firstScanResult)
-
-        val lastNewIdentResult = getNewIdentResult(lastScanResult)
-        val lastOrderResult = getOrderResult(lastScanResult)
-
-        val identAssignBody: ScanBody.IdentAssignBody? = when {
-            firstNewIdentResult != null && lastOrderResult != null -> ScanBody.IdentAssignBody(
-                identScanData = firstNewIdentResult.identScanData,
-                newIdentNumber = firstNewIdentResult.newIdentNumber,
-                currentOrderNumber = lastOrderResult.orderDB.order,
-                position = position
-            )
-            firstOrderResult != null && lastNewIdentResult != null -> ScanBody.IdentAssignBody(
-                identScanData = lastNewIdentResult.identScanData,
-                newIdentNumber = lastNewIdentResult.newIdentNumber,
-                currentOrderNumber = firstOrderResult.orderDB.order,
-                position = position
-            )
-            else -> null
-        }
-
-        if(identAssignBody != null) {
-            actionAssignIdentToOrder1(
-                identAssignBody = identAssignBody
-            )
-        }
-    }
-
-    suspend fun actionScanLastDataWork1(
-        newIdentResult: Result.NewIdentResult,
-        orderResult: Result.OrderResult,
-      ){
-        val notAssignedPositionsOrder: MutableList<Int> = getNotAssignedPositions(orderResult)
-        val notAssignedPositionsCount = notAssignedPositionsOrder.count()
-
-        if(notAssignedPositionsCount == 0) {
-            errorMessage = "Order is full"
-            return
-        }
-
-        if(!orderResult.orderDB.isProduction && notAssignedPositionsCount > 1) {
-            notAssignedPositions = notAssignedPositionsOrder
-            return
-        }
-
-        actionAssignIdentToOrder1(
-            identAssignBody = ScanBody.IdentAssignBody(
-                newIdentNumber = newIdentResult.newIdentNumber,
-                identScanData = newIdentResult.identScanData,
-                currentOrderNumber = orderResult.orderDB.order,
-                position = notAssignedPositionsOrder[0],
-            ),
-        )
-   }
-
-    suspend fun actionScanLastDataWorkForIdent1(
-        firstNewIdentResult: Result.NewIdentResult,
-        trimData: String
-      ){
-       if (!trimData.startsWith("order")) {
-            errorMessage ="Scanned object is not order"
-            return
-        }
-
-        Log.d("----------------scanLDW", "start")
-
-        val responseScanData: Result? = actionSendScan(
-            scanBody = ScanBody.ScanOrderBody(data = trimData),
-            setErrorMessage = {data: String -> errorMessage = data},
-            context = context
-        )
-
-        Log.d("----------------scanLDW", responseScanData.toString())
-
-        val lastOrderResult = getOrderResult(responseScanData)
-
-        if(lastOrderResult != null) {
-            lastScanResult = lastOrderResult;
-
-            actionScanLastDataWork1(
-                newIdentResult = firstNewIdentResult,
-                orderResult = lastOrderResult
-            )
-        }
-   }
-    suspend fun actionScanLastDataWorkForOrder1(
-        firstOrderResult: Result.OrderResult,
-        trimData: String
-    ){
-       if (isOrderResultFull(firstOrderResult)) {
-            errorMessage ="This order is full"
-            return
-       }
-
-        if (!trimData.startsWith("ident")) {
-            errorMessage ="Scanned object is not ident";
-            return
-        }
-
-        val scanIdentBody = ScanBody.ScanIdentBody(
-            data = trimData,
-            currentOrderNumber = firstOrderResult.orderDB.order,
-        )
-
-        val responseScanData: Result? = actionSendScan(
-            scanBody=scanIdentBody,
-            setErrorMessage = {data: String -> errorMessage = data},
-            context = context
-        )
-
-        if (responseScanData != null) {
-            val lastNewIdentResult: Result.NewIdentResult? =
-                getNewIdentResult(responseScanData)
-
-            if (lastNewIdentResult != null) {
-                lastScanResult = lastNewIdentResult;
-
-                actionScanLastDataWork1(
-                    newIdentResult= lastNewIdentResult,
-                    orderResult= firstOrderResult
-                )
-           }
-        }
-    }
 
     LaunchedEffect(scanText) {
-        val trinmScanText = scanText.trim()
-        scanText = ""
-        if(trinmScanText.isNotEmpty()) {
-            scope.launch {
-                if (isHome) {
-                      val responseScanData: Result? = actionSendScan(
-                        scanBody = ScanBody.ScanHomeBody(data = trinmScanText),
-                        setErrorMessage = { data: String -> errorMessage = data },
-                        context
+        scope.launch {
+            actionNewScan(
+                scanText,
+                setScanText= {text: String -> scanText =text},
+                firstScanResult= firstScanResult,
+                setFirstScanResult={result: Result? -> firstScanResult =result},
+                setLastOrderResult={result: Result.OrderResultN-> lastOrderResult = result},
+                selectedMaterialNumber = selectedMaterialNumber,
+                isHome= isHome,
+                goHome=goHome,
+                setErrorMessage={error:String-> errorMessage =error},
+                setInfoMessage= {info: InfoMessage -> infoMessage =info},
+                context =context,
+            )
+        }
+
+    }
+
+
+    Box(modifier = Modifier.fillMaxSize().fillMaxHeight()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Gray)
+                .padding(top = 20.dp)
+        ) {
+            HeaderApp(
+                state, result = firstScanResult, isManual = isManual, onPress=onBack,
+                isHome = isHome, goHome = goHome)
+
+            if (isHome) {
+                PanelHome(
+                    modifier = Modifier.weight(1f),
+                    onSetManual = { isManual = true }
+                )
+            } else if (firstScanResult != null) {
+
+                Column(modifier = Modifier.weight(1f)) {
+                    FirstResultView(
+                        firstScanResult = firstScanResult!!,
+                        setFirstScanResult = { data -> firstScanResult = data },
+                        lastOrderResult = lastOrderResult,
+                        setLastOrderResult = { data -> lastOrderResult = data },
+                        selectedMaterialNumber = selectedMaterialNumber,
+                        setSelectedMaterialNumber = { data -> selectedMaterialNumber = data },
+                        state = state,
+                        setState = { newState -> state = newState },
+                        setErrorMessage = { data -> errorMessage = data },
+                        setInfoMessage = { data -> infoMessage = data },
+                        goHome = goHome,
+                        context = context,
                     )
-
-                    if (responseScanData != null) {
-                        firstScanResult = responseScanData
-                    }
-                } else if (firstScanResult != null) {
-                        if (firstScanResult is Result.NewIdentResult) {
-                            actionScanLastDataWorkForIdent1(
-                                firstNewIdentResult = firstScanResult as Result.NewIdentResult,
-                                trimData = trinmScanText
-                            )
-                        }
-
-                        if (firstScanResult is Result.OrderResult) {
-                            actionScanLastDataWorkForOrder1(
-                                firstOrderResult = firstScanResult as Result.OrderResult,
-                                trimData = trinmScanText
-                            )
-                        }
-
-                        if (firstScanResult is Result.IdentResult && selectedMaterials != null) {
-                            if (!trinmScanText.startsWith("ident")) {
-                                errorMessage ="Scanned object is not ident";
-                            } else {
-                                val responseScanData: Result? = actionSendScan(
-                                    scanBody = ScanBody.ScanInstallBody(
-                                        data = trinmScanText,
-                                        parentSN = (firstScanResult as Result.IdentResult).serialNumberDB.sn,
-                                        materials = selectedMaterials!!
-                                    ),
-                                    setErrorMessage = { data: String -> errorMessage = data },
-                                    context
-                                )
-
-                                if (responseScanData != null) {
-                                    firstScanResult = responseScanData
-                                }
-                            }
-                        }
                 }
+            } else if (isManual) {
+                ManualPanel(modifier = Modifier.weight(1f))
+            }
+
+            BottomView(goHome = goHome, onBack = onBack)
+
+            if (errorMessage.isNotEmpty()) {
+                ErrorModal(
+                    message = errorMessage,
+                    onClose = { errorMessage = "" }
+                )
+            }
+
+            infoMessage?.let {
+                InfoModal(
+                    info = it.message,
+                    header = it.header,
+                    onClose = { infoMessage = null }
+                )
             }
         }
-    }
 
-    val handleSelectPosition: (Int)-> Unit = { position ->
-        scope.launch {
-            actionApplySelectedPosition1(
-                position = position)
-         }
-    }
 
-    Column(
-        modifier = Modifier.fillMaxSize()
-            .background(Color.LightGray)
-            .padding(top = 20.dp)
-        ) {
-
-        if (isHome) {
-            Header(name = "", isArrow = false, onPress = {})
-            PanelHome(modifier = Modifier.weight(1f),
-                onSetManual = {isManual = true}
+        Column(modifier = Modifier.fillMaxSize().padding(top= 52.dp, end = Dimens.GapSize),
+            horizontalAlignment = androidx.compose.ui.Alignment.End    ) {
+            Scan(
+                onScanFinished = { data -> scanText = data },
+                onScanCancelled = { scanText = "" }
             )
         }
-
-        when (firstScanResult) {
-            is Result.IdentResult -> OldIdentWork(
-                modifier = Modifier.weight(1f),
-                identResult = firstScanResult as Result.IdentResult,
-                setErrorMessage = { data -> errorMessage = data },
-                setInfoMessage={data: InfoMessage? -> infoMessage =data},
-                goHome = goHome,
-                context = context,
-                selectedMaterials=selectedMaterials,
-                setSelectedMaterials=({data: String? -> selectedMaterials = data})
-            )
-
-            is Result.OrderResult -> OrderWork(
-                modifier = Modifier.weight(1f),
-                orderResult = firstScanResult as Result.OrderResult,
-                goHome = goHome
-            )
-
-            is Result.NewIdentResult -> NewIdentWork(
-                modifier = Modifier.weight(1f),
-                newIdentResult = firstScanResult!! as Result.NewIdentResult,
-                goHome = goHome
-            )
-            else -> {}
-        }
-
-        if (isManual ){
-            Header(name = "Manual", isArrow = true, onPress = goHome)
-            ManualPanel(modifier = Modifier.weight(1f))
-        }
-
-        Scan(
-            onScanFinished = { data -> scanText = data},
-            onScanCancelled={scanText = ""}
-        )
-
-        if(errorMessage.isNotEmpty()){
-            ErrorModal(
-                message=errorMessage,
-                onClose={errorMessage =""}
-            )
-        }
-
-        infoMessage?.let {
-            InfoModal(
-                info= it.message,
-                header= it.header,
-                onClose={infoMessage = null}
-            )
-        }
-
-         if (notAssignedPositions.count() > 0) {
-            SelectItemModal(
-                positions = notAssignedPositions,
-                onClose = goHome,
-                handleSelectPosition=handleSelectPosition
-            )
-        }
-
     }
 
 }

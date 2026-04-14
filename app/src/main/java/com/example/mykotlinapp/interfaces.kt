@@ -1,5 +1,6 @@
 package com.example.mykotlinapp
 
+import com.example.mykotlinapp.Result.OrderResultN
 
 
 data class Credentials(
@@ -9,22 +10,25 @@ data class Credentials(
 
 data class Token (val token: String ="")
 
-
-
-
 data class InfoMessage (val header: String? = null, val message: String = "")
 
 data class ScanResult (
-    val orderDB: OrderDB? = null,
-    val components: List<ComponentDB>? = null,
-    val serialNumbers: List<SerialNumberDB>? = null,
+    val orderData: OrderData? = null,
+    val orderComponentInfoList: List<OrderComponentInfo>? = null,
+    val assignedSerialNumbers: List<SerialNumberN>? = null,
+    val selectedPosition: Int? = null,
+
+    val serialNumber: SerialNumberN? = null,
+    val orderResult: OrderResultN? = null,
+    val children: List<SerialNumberChildN>? = null,
+    val materialComponentInfoList: List<MaterialComponentInfo>? = null,
+
     val errorMessage: String? = null,
-    val serialNumberDB: SerialNumberDB? = null,
-    val orderResult: Result.OrderResult? = null,
+
     val newIdentNumber: String? = null,
     val identScanData: String? = null,
-    val children: List<SerialNumberChild>? = null
-)
+    val batches: List<Batch>? = null,
 
+)
 
 

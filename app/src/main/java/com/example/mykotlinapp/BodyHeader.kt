@@ -1,3 +1,5 @@
+package com.example.mykotlinapp
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -16,6 +18,6 @@ fun BodyHeader(text: String ="Here you can ..."){
             fontSize = 20.sp,
             fontWeight = FontWeight.W500
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(Dimens.GapSize))
     }
 }

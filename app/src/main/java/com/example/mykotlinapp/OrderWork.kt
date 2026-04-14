@@ -1,6 +1,5 @@
 package com.example.mykotlinapp
 
-import BodyHeader
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -19,27 +18,25 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun OrderWork(
     modifier: Modifier,
-    orderResult: Result.OrderResult,
-    goHome: () -> Unit,
-
+    firstOrderResult: Result.OrderResultN,
 ) {
+    if(firstOrderResult.selectedPosition == null) {
+        return Unit;
+    }
 
-    val isNotFullOrder = !isOrderResultFull(orderResult)
-    val headerName = if(orderResult.orderDB.isProduction) "Production order" else "Order"
+    val isNotFullOrder = !isOrderResultFull(firstOrderResult)
 
     Column (modifier = modifier
         .fillMaxWidth()
 
     ){
-        Header(name = headerName, isArrow = true, onPress = goHome)
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color.Black)
-                .padding(bottom = 10.dp)
+                .padding(bottom = Dimens.GapSize)
         ) {
-            InfoPanel(responseScanData = orderResult)
+            InfoPanel(responseScanData = firstOrderResult)
 
             Spacer(modifier = Modifier.height(9.dp))
 
@@ -48,7 +45,7 @@ fun OrderWork(
                     .fillMaxWidth()
                     .background(Color.White)
                     .weight(1f)
-                    .padding(10.dp)
+                    .padding(Dimens.GapSize)
             ) {
                 Column {
                     BodyHeader()
@@ -58,7 +55,8 @@ fun OrderWork(
                             text = "Scan KTR Ident",
                             header = "Assign",
                             onPress = { },
-                            icon = MenuIIcons.BOLT
+                            icon = MenuIIcons.BOLT,
+                            isBorder = true
                         )
                     }
 

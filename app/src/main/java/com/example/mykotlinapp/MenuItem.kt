@@ -1,6 +1,7 @@
 package com.example.mykotlinapp
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.BackHand
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TableView
@@ -29,7 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Unit, isBackground: Boolean = false) {
+fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Unit,
+             isBackground: Boolean = false,isBorder: Boolean = false, tint: Color? = null) {
     val filledIcon =
         when (icon) {
             MenuIIcons.HAND -> Icons.Filled.BackHand
@@ -39,12 +44,22 @@ fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Uni
             MenuIIcons.RECORD -> Icons.Filled.TableView
             MenuIIcons.BOLT -> Icons.Filled.Bolt
             MenuIIcons.INFO -> Icons.Filled.Info
+            MenuIIcons.UNDO -> Icons.AutoMirrored.Filled.Undo
+            MenuIIcons.REDO -> Icons.AutoMirrored.Filled.Redo
+            MenuIIcons.CHECK ->Icons.Filled.CheckCircle
         }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White),
+            .background(Color.White)
+             .then(
+                if (isBorder) {
+                    Modifier.border(2.dp, Color(BORDER_COLOR))
+                } else {
+                    Modifier
+                }
+            ).padding(vertical=5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
@@ -59,7 +74,7 @@ fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Uni
                 Icon(
                     imageVector = filledIcon,
                     contentDescription = text,
-                    tint = Color.Black,
+                    tint = tint ?: Color.Black,
                     modifier = Modifier.size(36.dp) // Default is 24.dp, 24 * 1.5 = 36.dp
                 )
             }
