@@ -22,6 +22,8 @@ data class ScanResult (
     val orderResult: OrderResultN? = null,
     val children: List<SerialNumberChildN>? = null,
     val materialComponentInfoList: List<MaterialComponentInfo>? = null,
+    val testGroups: List<TestGroup>? = null,
+    val serialNumberViewDataList: List<SerialNumberViewData>? = null,
 
     val errorMessage: String? = null,
 

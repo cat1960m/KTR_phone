@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TableView
+import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -46,7 +48,7 @@ fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Uni
             MenuIIcons.INFO -> Icons.Filled.Info
             MenuIIcons.UNDO -> Icons.AutoMirrored.Filled.Undo
             MenuIIcons.REDO -> Icons.AutoMirrored.Filled.Redo
-            MenuIIcons.CHECK ->Icons.Filled.CheckCircle
+            MenuIIcons.CHECK ->Icons.Outlined.CheckBox
         }
 
     Row(
@@ -59,7 +61,9 @@ fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Uni
                 } else {
                     Modifier
                 }
-            ).padding(vertical=5.dp),
+            ).padding(vertical=5.dp).clickable {
+                onPress()
+            },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
@@ -70,22 +74,22 @@ fun MenuItem(icon: MenuIIcons, text: String, header: String?, onPress: () -> Uni
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            IconButton(onClick = onPress) {
-                Icon(
-                    imageVector = filledIcon,
-                    contentDescription = text,
-                    tint = tint ?: Color.Black,
-                    modifier = Modifier.size(36.dp) // Default is 24.dp, 24 * 1.5 = 36.dp
-                )
-            }
+
+                IconButton(onClick = onPress) {
+                    Icon(
+                        imageVector = filledIcon,
+                        contentDescription = text,
+                        tint = tint ?: Color.Black,
+                        modifier = Modifier.size(36.dp) // Default is 24.dp, 24 * 1.5 = 36.dp
+                    )
+                }
+
         }
 
         Column(modifier = Modifier
             .padding(start = 12.dp)
             .weight(1f)
-            .clickable {
-                onPress()
-            }
+
         ) {
             if (header != null) {
                 Text(

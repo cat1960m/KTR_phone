@@ -54,14 +54,14 @@ fun DeleteConfirmModals(
                     Column(
                         modifier = Modifier
                              .fillMaxWidth()
-                            .background(Color(0x00EEEEEE))
+                            .background(Color(LIGHT_LIGHT_GRAY))
                             .padding(Dimens.GapSize)
                     ) {
                         Text(text = "Are you sure?")
                         Spacer(modifier = Modifier.height(Dimens.GapSize))
                         Row(modifier = Modifier
                              .fillMaxWidth()
-                            .background(Color.Green)
+                            .background(Color(STANDARD_GREEN_COLOR))
                             .padding(horizontal = Dimens.GapSize, vertical = 25.dp)
 
                             .clickable {

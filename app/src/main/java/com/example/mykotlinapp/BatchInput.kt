@@ -40,9 +40,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun BatchInput(
+fun BatchInputBody(
     materialNumber: String,
-    serialNumber: String,
     context: Context,
     maxValue: Int,
     setErrorMessage: (String) -> Unit,
@@ -59,7 +58,9 @@ fun BatchInput(
 
     val isFilled = batchText.trim().isNotEmpty() && countBatchText.trim().isNotEmpty()
 
+
     val handleSendBatch = {
+        val serialNumber =identResult.serialNumber.sn
         if(isFilled) {
             scope.launch {
                 val responseScanData: Result? = actionSendScan(
@@ -84,8 +85,6 @@ fun BatchInput(
         }
     }
 
-
-
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center)
     {
         BodyHeader(text = "Please enter batch and quantity")
@@ -99,9 +98,10 @@ fun BatchInput(
                     setText = { value: String -> batchText = value },
                     isInFocus = focusIndex == 0,
                     setIsInFocus = { focusIndex = 0 },
-                    isNumber = false,
+                    isInt = false,
+                    isFloat = false,
                     maxLength = null,
-                    maxValue = null,
+                    maxValueInt = null,
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = "Input here ..."
                 )
@@ -109,15 +109,15 @@ fun BatchInput(
 
             Spacer(modifier = Modifier.width(Dimens.GapSize))
 
-
             InputData(
                 text=countBatchText,
                 setText={ value :String -> countBatchText = value},
                 isInFocus= focusIndex == 1,
                 setIsInFocus= {focusIndex = 1 },
-                isNumber=true,
+                isInt=true,
+                isFloat = false,
                 maxLength= maxLength,
-                maxValue=maxValue,
+                maxValueInt=maxValue,
                 modifier = Modifier.width(70.dp),
                 placeholder = "#"
             )
@@ -126,7 +126,7 @@ fun BatchInput(
 
             Column(modifier = Modifier.fillMaxHeight()
                     .clickable {handleSendBatch()}.width(50.dp)
-                    .background(Color(0xFFDDDDDD)),
+                    .background(Color(MIDDLE_GRAY_COLOR)),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -138,3 +138,45 @@ fun BatchInput(
         }
     }
 }
+
+@Composable
+fun BatchInput(
+    context: Context,
+    setErrorMessage: (String) -> Unit,
+    identResult: Result.IdentResultN,
+    batchMaterialComponent: MaterialComponentInfo?,
+    setStateIdent: (IdentMode) -> Unit,
+    setFirstScanResult: (Result?) -> Unit
+) {
+    val handleBatchChanged={newIdentResult: Result.IdentResultN ->
+        setStateIdent(IdentMode.REGISTER)
+        setFirstScanResult(newIdentResult)
+    }
+
+    Column {
+        Column {
+            InfoPanel(responseScanData = identResult, setFirstScanResult= setFirstScanResult)
+            Spacer(modifier = Modifier.height(9.dp))
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .weight(1f)
+                .padding(Dimens.GapSize)
+        ) {
+            batchMaterialComponent?.let {
+                BatchInputBody(
+                    materialNumber = it.materialNumber ?: "",
+                    context = context,
+                    setErrorMessage = setErrorMessage,
+                    identResult = identResult,
+                    onBatchChanged = handleBatchChanged,
+                    maxValue = it.countItems
+                )
+            }
+        }
+    }
+}
+

@@ -10,18 +10,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mykotlinapp.ui.theme.MyKotlinAppTheme
 import androidx.compose.ui.unit.dp
+import android.os.Build
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+
 
 
 class MainActivity : ComponentActivity() {
 
 
+    fun hideBottomBar() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.hide(WindowInsets.Type.navigationBars())
+            window.insetsController?.systemBarsBehavior =
+                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    val closeApp: () -> Unit = {
+        finishAffinity();
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-          setContent {
+        hideBottomBar()
+
+        setContent {
             MyKotlinAppTheme {
-                Work()
+                Work(closeApp)
             }
 
         }

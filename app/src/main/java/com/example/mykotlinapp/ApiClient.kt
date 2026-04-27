@@ -11,9 +11,11 @@ object ApiClient {
      * Use "10.0.2.2" to access the host machine's localhost from the Android emulator.
      * "localhost" or "127.0.0.1" inside the emulator refers to the emulator itself.
      */
-    private const val BASE_URL = "http://10.0.2.2:3000/"
 
-    // private const val BASE_URL = "http://192.168.43.92:3000/"
+
+    //private const val BASE_URL = "http://10.0.2.2:3000/"
+
+    private const val BASE_URL = "https://unquote-stroller-pyromania.ngrok-free.dev/"
 
 
     private val logging = HttpLoggingInterceptor().apply {

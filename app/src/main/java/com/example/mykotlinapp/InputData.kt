@@ -27,14 +27,16 @@ fun InputData(text: String,
               setText: (String) -> Unit,
               isInFocus: Boolean,
               setIsInFocus: (() -> Unit)?,
-              isNumber: Boolean,
+              isInt: Boolean,
+              isFloat: Boolean,
               maxLength: Int?,
-              maxValue: Int?,
+              maxValueInt: Int?,
               modifier: Modifier,
               placeholder: String = ""
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val isNumber = isInt || isFloat
 
     LaunchedEffect(isInFocus) {
         if (isInFocus) {
@@ -51,18 +53,22 @@ fun InputData(text: String,
             isError = true
         }
 
-        if (isNumber && !newValue.all { it.isDigit() }) {
+        if ((isInt && !newValue.all { it.isDigit() }) ||
+            (isFloat && !newValue.all { it.isDigit() || it == '.' })) {
             isError = true
         }
 
         if (!isError) {
-            if (!isNumber || maxValue == null || newValue.isEmpty() || (newValue.toInt() in 1..maxValue)) {
+            if (!isInt || maxValueInt == null || newValue.isEmpty()
+                || ( 1<= newValue.toInt() && newValue.toInt() <= maxValueInt)) {
                 setText(newValue)
             } else {
-                setText(maxValue.toString())
+                setText(maxValueInt.toString())
             }
         }
     }
+
+
 
     Column(modifier = modifier.then(
         if (isInFocus) {
@@ -74,7 +80,7 @@ fun InputData(text: String,
         TextField(
             value = text,
             onValueChange = { newValue -> handleValueChange(newValue) },
-            placeholder = { Text(placeholder, color = Color(0xFFAAAAAA)) },
+            placeholder = { Text(placeholder, color = Color(PLACEHOLDER_COLOR)) },
             keyboardOptions = if (isNumber) KeyboardOptions(keyboardType = KeyboardType.Number)
                     else KeyboardOptions.Default,
             modifier = Modifier.fillMaxWidth()

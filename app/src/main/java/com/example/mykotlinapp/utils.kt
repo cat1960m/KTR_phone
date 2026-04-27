@@ -80,8 +80,9 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
           orderData = response.orderData.copy(),
            response.orderComponentInfoList ?: emptyList(),
            response.assignedSerialNumbers ?: emptyList(),
-           selectedPosition = response.selectedPosition
-        )
+           selectedPosition = response.selectedPosition,
+           serialNumberViewDataList = response.serialNumberViewDataList ?: emptyList()
+         )
     }
 
     if (response != null && response.orderResult != null && response.serialNumber != null ) {
@@ -91,13 +92,14 @@ fun convertScanResultToResult (response: ScanResult?, setErrorMessage: (String) 
           children = response.children ?: emptyList(),
           batches = response.batches ?: emptyList(),
           materialComponentInfoList = response.materialComponentInfoList ?: emptyList(),
+          testGroups = response.testGroups ?: emptyList()
         )
     }
 
     if (response != null && response.newIdentNumber != null) {
       return Result.NewIdentResult(
         newIdentNumber = response.newIdentNumber,
-        identScanData = response.identScanData ?: "",
+        identScanData = response.identScanData ?: ""
       )
     }
   }

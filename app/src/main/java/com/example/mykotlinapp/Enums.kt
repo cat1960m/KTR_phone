@@ -14,12 +14,9 @@ enum class MenuIIcons {
     CHECK
 }
 
-enum class OldIdentMode {
+enum class IdentMode {
     BASE,
-    TEST,
     REGISTER,
-
-
     BATCH,
     ADD_SN,
     ADD_C,

@@ -88,6 +88,10 @@ suspend fun actionSendScan(
                         body = scanBody,
                         token = "Bearer $token"
                     )
+                    is ScanBody.TestBody -> api.test(
+                        body = scanBody,
+                        token = "Bearer $token"
+                    )
 
                 }
 
@@ -118,7 +122,7 @@ suspend fun actionSendScan(
                             is ScanBody.ScanInstallBodyN -> scanBody.data
                             is ScanBody.BatchBody -> null
                             is ScanBody.SNBody -> null
-
+                            is ScanBody.TestBody -> null
                         }
 
                         if (data != null) {

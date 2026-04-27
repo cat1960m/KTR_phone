@@ -61,6 +61,13 @@ interface ApiService {
         @Header("Authorization") token: String?
     ): Response<ScanResult?>
 
+    @POST("sn/test")
+    suspend fun test(
+        @Body body: ScanBody.TestBody,
+        @Header("Authorization") token: String?
+    ): Response<ScanResult?>
+
+
     @POST("login")
     suspend fun login(
         @Body body: Credentials

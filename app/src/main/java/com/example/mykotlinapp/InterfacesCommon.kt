@@ -39,6 +39,7 @@ data class SerialNumberN(
     val scanId: Int =0,
     val orderId:Int =0,
     val parentId: Int? =null,
+    val parentSn: String? =null,
     val status: String? = null,
     val materialId: Int =0,
     val materialNumber: String="",
@@ -47,12 +48,45 @@ data class SerialNumberN(
     val supplierSN: String ? = null
 )
 
+data class SerialNumberViewData(
+    val sn: String="",
+    val materialNumber: String="",
+    val testResultCount: Int=0,
+    val testResultNeeded: Int=0,
+    val installedSnCount: Int=0,
+    val installedSnNeeded: Int=0,
+)
+
 data class OrderData(
     val id: Int =0,
     val orderNumber: String = "",
     val status: String="",
     val scanId: Int =0,
     val isProduction: Boolean=false,
+
+)
+
+data class Test(
+    val id: Int=0,
+    val name: String= "",
+    val units: String?= null,
+    val isOrder: Boolean= false,
+    val minValue: Float? = null,
+    val maxValue: Float?= null,
+    val isOkOnly: Boolean = false,
+
+    val sample:  String? = null,
+    val value:Int? = null,
+    val isOk:  Boolean? = null,
+    val comments: String= "",
+)
+
+data class TestGroup(
+    val id: Int=0,
+    val name: String= "",
+    val isMain: Boolean = false,
+    val tests: List<Test> = emptyList(),
+    val materialNumber: String= "",
 )
 
 sealed class Result {
@@ -60,7 +94,8 @@ sealed class Result {
         val orderData: OrderData = OrderData(),
         val orderComponentInfoList: List<OrderComponentInfo> = emptyList(),
         val assignedSerialNumbers: List<SerialNumberN> =emptyList(),
-        var selectedPosition: Int? = null
+        var selectedPosition: Int? = null,
+        val serialNumberViewDataList: List<SerialNumberViewData> = emptyList(),
     ): Result()
 
     data class IdentResultN(
@@ -69,6 +104,7 @@ sealed class Result {
         val children: List<SerialNumberChildN> = emptyList(),
         val batches: List<Batch> = emptyList(),
         val materialComponentInfoList: List<MaterialComponentInfo> = emptyList(),
+        val testGroups :List<TestGroup> = emptyList(),
     ): Result()
 
     data class NewIdentResult(
@@ -121,6 +157,16 @@ sealed class ScanBody {
         val isClient: Boolean = true,
         val serialNumber: String = ""
     ): ScanBody()
+
+    data class TestBody (
+        val value: Float? = null,
+        val isOk: Boolean? =null,
+        val isOkOnly: Boolean = false,
+        val comments: String = "",
+        val testId: Int = 0,
+        val serialNumber: String = "",
+        val isOrder: Boolean = false
+    ): ScanBody()
 }
 
 
@@ -133,7 +179,9 @@ data class ItemsToShow (
     var assigned: String? = null,
     var description : String? = null,
     var info: String?  = null,
-    var order: String? = null
+    var order: String? = null,
+    var endDate: String? = null,
+    var materialPlanner: String? = null,
 )
 
 

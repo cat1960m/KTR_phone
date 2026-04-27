@@ -30,16 +30,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun AddSN(identResult: Result.IdentResultN,
-          state: OldIdentMode,
-          changeState: (OldIdentMode) -> Unit,
+fun AddSNBody(identResult: Result.IdentResultN,
+          state: IdentMode,
+          changeState: (IdentMode) -> Unit,
           context: Context,
           setErrorMessage: (String) -> Unit,
           setFirstScanResult: (Result.IdentResultN) -> Unit,
           setInfoMessage : (InfoMessage?) -> Unit)
 {
-    val getText = {if(state == OldIdentMode.ADD_S ) identResult.serialNumber.supplierSN ?: ""
-        else if(state == OldIdentMode.ADD_C )identResult.serialNumber.customerSN ?: ""
+    val getText = {if(state == IdentMode.ADD_S ) identResult.serialNumber.supplierSN ?: ""
+        else if(state == IdentMode.ADD_C )identResult.serialNumber.customerSN ?: ""
         else ""}
     var text by remember { mutableStateOf(getText()) }
     val scope = rememberCoroutineScope()
@@ -56,7 +56,7 @@ fun AddSN(identResult: Result.IdentResultN,
                 val responseScanData: Result? = actionSendScan(
                     ScanBody.SNBody(
                         value = text,
-                        isClient = state == OldIdentMode.ADD_C,
+                        isClient = state == IdentMode.ADD_C,
                         serialNumber = identResult.serialNumber.sn
                     ),
                     setErrorMessage = setErrorMessage,
@@ -66,7 +66,7 @@ fun AddSN(identResult: Result.IdentResultN,
                 if (responseScanData != null) {
                     if (responseScanData is Result.IdentResultN) {
                         setFirstScanResult(responseScanData as Result.IdentResultN)
-                        changeState(OldIdentMode.ADD_SN)
+                        changeState(IdentMode.ADD_SN)
                         setInfoMessage(InfoMessage(message="Result was saved"))
                     } else {
                         setErrorMessage(INCORRECT_DATA)
@@ -77,25 +77,25 @@ fun AddSN(identResult: Result.IdentResultN,
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-      if(state == OldIdentMode.ADD_SN) {
+      if(state == IdentMode.ADD_SN) {
           BodyHeader()
 
           MenuItem(
               text = "Add Client SN",
-              onPress = { changeState(OldIdentMode.ADD_C) },
+              onPress = { changeState(IdentMode.ADD_C) },
               header = null,
               icon = if(identResult.serialNumber.customerSN != null ) MenuIIcons.CHECK else MenuIIcons.RECORD,
-              tint = if(identResult.serialNumber.customerSN != null ) Color(0xFF4CAF50) else null
+              tint = if(identResult.serialNumber.customerSN != null ) Color(STANDARD_GREEN_COLOR) else null
           )
           MenuItem(
               text = "Add Supplier SN",
-              onPress = { changeState(OldIdentMode.ADD_S) },
+              onPress = { changeState(IdentMode.ADD_S) },
               header = null,
               icon = if(identResult.serialNumber.supplierSN != null ) MenuIIcons.CHECK else MenuIIcons.RECORD,
-              tint = if(identResult.serialNumber.supplierSN != null ) Color(0xFF4CAF50) else null
+              tint = if(identResult.serialNumber.supplierSN != null ) Color(STANDARD_GREEN_COLOR) else null
           )
       } else{
-          BodyHeader("Please enter ${if(state == OldIdentMode.ADD_C) "customer" else "supplier"} serial number")
+          BodyHeader("Please enter ${if(state == IdentMode.ADD_C) "customer" else "supplier"} serial number")
           Row(modifier = Modifier.fillMaxWidth().padding(Dimens.GapSize).height(58.dp),
               verticalAlignment = Alignment.CenterVertically){
               Column(modifier = Modifier.weight(1f)) {
@@ -104,9 +104,10 @@ fun AddSN(identResult: Result.IdentResultN,
                       setText = { value: String -> text = value },
                       isInFocus = true,
                       setIsInFocus = null,
-                      isNumber = true,
+                      isInt = true,
+                      isFloat = false,
                       maxLength = maxLength,
-                      maxValue = null,
+                      maxValueInt = null,
                       modifier = Modifier.fillMaxWidth()
                   )
               }
@@ -115,7 +116,7 @@ fun AddSN(identResult: Result.IdentResultN,
 
               Column(modifier = Modifier.fillMaxHeight()
                   .clickable {handleSendSN()}.width(50.dp)
-                  .background(Color(0xFFDDDDDD)),
+                  .background(Color(MIDDLE_GRAY_COLOR)),
                   verticalArrangement = Arrangement.Center,
                   horizontalAlignment = Alignment.CenterHorizontally
               ) {
@@ -126,7 +127,40 @@ fun AddSN(identResult: Result.IdentResultN,
 
           }
       }
-
-
     }
+}
+@Composable
+fun AddSN(identResult: Result.IdentResultN,
+          state: IdentMode,
+          changeState: (IdentMode) -> Unit,
+          context: Context,
+          setErrorMessage: (String) -> Unit,
+          setFirstScanResult: (Result) -> Unit,
+          setInfoMessage : (InfoMessage?) -> Unit)
+{
+    Column {
+        Column {
+            InfoPanel(responseScanData = identResult, setFirstScanResult= setFirstScanResult)
+            Spacer(modifier = Modifier.height(9.dp))
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .weight(1f)
+                .padding(Dimens.GapSize)
+        ) {
+            AddSNBody(
+                identResult = identResult,
+                changeState=changeState ,
+                state=state,
+                setErrorMessage = setErrorMessage,
+                context = context,
+                setFirstScanResult = setFirstScanResult,
+                setInfoMessage = setInfoMessage
+            )
+        }
+    }
+
 }

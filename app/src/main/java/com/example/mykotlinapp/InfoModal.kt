@@ -10,6 +10,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,9 +55,9 @@ fun InfoModal(
 
             ) {
                 Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                    imageVector = Icons.Outlined.CheckBox,
                     contentDescription = "Success",
-                    tint = Color(0xFF4CAF50), // Standard Green color
+                    tint = Color(STANDARD_GREEN_COLOR), // Standard Green color
                     modifier = Modifier.size(64.dp)
                 )
                 if(header != null) {

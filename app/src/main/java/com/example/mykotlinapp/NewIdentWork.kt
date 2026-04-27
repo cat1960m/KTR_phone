@@ -14,23 +14,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun NewIdentWork(
-    modifier: Modifier,
-    newIdentResult: Result.NewIdentResult,
-
-    goHome: () -> Unit,
+     newIdentResult: Result.NewIdentResult,
+    setFirstScanResult: (Result) -> Unit,
 
 ) {
 
-    Column(modifier = modifier.fillMaxWidth()) {
-       // Header(name = "KTR IDENT", isArrow = true, onPress = goHome)
-
-        Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.Black)
-            .padding(bottom = Dimens.GapSize)
-    ) {
-            InfoPanel(responseScanData = newIdentResult)
+    Column{
+            InfoPanel(responseScanData = newIdentResult, setFirstScanResult= setFirstScanResult)
 
             Spacer(modifier = Modifier.height(9.dp))
 
@@ -55,4 +45,4 @@ fun NewIdentWork(
             }
         }
     }
-}
+

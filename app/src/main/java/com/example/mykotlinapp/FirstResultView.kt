@@ -1,9 +1,13 @@
 package com.example.mykotlinapp
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.example.mykotlinapp.actions.actionSendScan
 import kotlinx.coroutines.launch
 
@@ -13,14 +17,21 @@ fun FirstResultView(
     setFirstScanResult: (Result?) -> Unit,
     selectedMaterialNumber: String?,
     setSelectedMaterialNumber: (String?) -> Unit,
-    state: OldIdentMode,
+    stateIdent: IdentMode,
     lastOrderResult: Result.OrderResultN?,
-    setLastOrderResult: (Result.OrderResultN?) -> Unit,
-    setState: (OldIdentMode) -> Unit,
+    clearLastOrderResult: () -> Unit,
+    setStateIdent: (IdentMode) -> Unit,
     setErrorMessage: (String) -> Unit,
     setInfoMessage : (InfoMessage?) -> Unit,
     goHome: () -> Unit, context: Context,
-
+    setSelectedTestGroupId: (Int?) -> Unit,
+    selectedTestGroupId: Int?,
+    selectedTestId: Int?,
+    setSelectedTestId : (Int?) -> Unit,
+    isOrderOverview: Boolean,
+    setIsOrderOverview: (Boolean) -> Unit,
+    setIsIdentOverview: (Boolean) -> Unit,
+    isIdentOverview: Boolean
 ) {
     val scope = rememberCoroutineScope()
 
@@ -33,7 +44,7 @@ fun FirstResultView(
         val orderResult = lastOrderResult!!.copy()
         orderResult.selectedPosition = position
 
-        setLastOrderResult(null);
+        clearLastOrderResult();
 
         if(isOrderResultFull(orderResult)) {
             setErrorMessage(ORDER_FULL)
@@ -73,10 +84,11 @@ fun FirstResultView(
         }
     }
 
-    Column{
+    Column(modifier = Modifier.fillMaxWidth()
+        .background(Color.Black)
+    ){
         when (firstScanResult) {
             is Result.IdentResultN -> IdentResultWork(
-                modifier = Modifier.weight(1f),
                 identResult = firstScanResult as Result.IdentResultN,
                 setErrorMessage = setErrorMessage,
                 setInfoMessage =setInfoMessage,
@@ -85,19 +97,28 @@ fun FirstResultView(
                 selectedMaterialNumber = selectedMaterialNumber,
                 setSelectedMaterialNumber = setSelectedMaterialNumber,
                 setFirstScanResult = setFirstScanResult,
-                setState=setState,
-                state=state
+                setStateIdent=setStateIdent,
+                stateIdent=stateIdent,
+                setSelectedTestGroupId,
+                selectedTestGroupId,
+                selectedTestId,
+                setSelectedTestId,
+                setIsIdentOverview,
+                isIdentOverview
             )
 
             is Result.OrderResultN -> OrderWork(
-                modifier = Modifier.weight(1f),
                 firstOrderResult = firstScanResult as Result.OrderResultN,
+                isOrderOverview= isOrderOverview,
+                setIsOrderOverview=setIsOrderOverview,
+                setErrorMessage = setErrorMessage,
+                setFirstScanResult = setFirstScanResult,
+                context = context
               )
 
             is Result.NewIdentResult -> NewIdentWork(
-                modifier = Modifier.weight(1f),
                 newIdentResult = firstScanResult!! as Result.NewIdentResult,
-                goHome = goHome
+                setFirstScanResult
             )
 
             else -> {}

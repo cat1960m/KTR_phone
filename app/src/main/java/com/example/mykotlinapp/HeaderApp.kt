@@ -20,17 +20,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HeaderApp(state: OldIdentMode,onPress: () -> Unit, result: Result?,
+fun HeaderApp(state: IdentMode, onPress: () -> Unit, result: Result?,
               isManual: Boolean, isHome: Boolean, goHome: () -> Unit) {
     val name:String = when(result) {
         is Result.IdentResultN -> when (state) {
-            OldIdentMode.BASE -> "KTR IDENT"
-            OldIdentMode.TEST -> "KTR TEST"
-            OldIdentMode.REGISTER -> "Register build-in components..."
-            OldIdentMode.ADD_SN -> "Client/Supplier SN"
-            OldIdentMode.ADD_C -> "Add Client SN"
-            OldIdentMode.ADD_S -> "Add Supplier SN"
-            OldIdentMode.BATCH -> "Enter batch and quantity"
+            IdentMode.BASE -> "KTR IDENT"
+             IdentMode.REGISTER -> "Register build-in components..."
+            IdentMode.ADD_SN -> "Client/Supplier SN"
+            IdentMode.ADD_C -> "Add Client SN"
+            IdentMode.ADD_S -> "Add Supplier SN"
+            IdentMode.BATCH -> "Enter batch and quantity"
         }
         is Result.OrderResultN -> if(result.orderData.isProduction) "Production order" else "Order"
         is Result.NewIdentResult -> "KTR IDENT"
@@ -45,7 +44,7 @@ fun HeaderApp(state: OldIdentMode,onPress: () -> Unit, result: Result?,
             .fillMaxWidth()
             .padding(top = 25.dp)
             .height(60.dp)
-            .background(Color(0xFFFFA500)),
+            .background(Color(ORANGE)),
         verticalArrangement = Arrangement.SpaceAround
     ) {
         Row(

@@ -17,27 +17,26 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun OrderWork(
-    modifier: Modifier,
     firstOrderResult: Result.OrderResultN,
+    isOrderOverview: Boolean,
+    setIsOrderOverview: (Boolean) -> Unit,
+    setErrorMessage: (String) -> Unit,
+    setFirstScanResult: (Result) -> Unit,
+    context: Context
 ) {
+    val isNotFullOrder = !isOrderResultFull(firstOrderResult)
+
     if(firstOrderResult.selectedPosition == null) {
         return Unit;
     }
 
-    val isNotFullOrder = !isOrderResultFull(firstOrderResult)
+    Column{
+        InfoPanel(responseScanData = firstOrderResult, isOrderOverview,
+            modifier = if(isOrderOverview) Modifier.fillMaxWidth().weight(1f) else null,
+            setErrorMessage = setErrorMessage, setFirstScanResult = setFirstScanResult,
+            context = context, setIsOrderOverview = setIsOrderOverview)
 
-    Column (modifier = modifier
-        .fillMaxWidth()
-
-    ){
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Black)
-                .padding(bottom = Dimens.GapSize)
-        ) {
-            InfoPanel(responseScanData = firstOrderResult)
-
+        if(!isOrderOverview ) {
             Spacer(modifier = Modifier.height(9.dp))
 
             Row(
@@ -62,7 +61,7 @@ fun OrderWork(
 
                     MenuItem(
                         text = "Show order overview",
-                        onPress = { },
+                        onPress = { setIsOrderOverview(true) },
                         icon = MenuIIcons.INFO,
                         header = null
 
@@ -71,4 +70,5 @@ fun OrderWork(
             }
         }
     }
+
 }
